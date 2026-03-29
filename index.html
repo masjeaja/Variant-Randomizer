@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Variant Randomizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Poppins:wght@400;600;700;800&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111111;
+    --surface: #1e1e1e;
+    --surface2: #2a2a2a;
+    --surface3: #3a3a3a;
+    --border: #3a3a3a;
+    --border2: #4a4a4a;
+    --accent: #A0D585;
+    --accent3: #f0f0f0;
+    --green: #A0D585;
+    --red: #A0D585;
+    --orange: #FFA95A;
+    --teal: #6EC8B4;
+    --purple: #A888F5;
+    --text: #f0f0f0;
+    --muted: #888888;
+    --bl-bg: #111111;
+    --bl-panel: #1e1e1e;
+    --bl-header: #3a3a3a;
+    --bl-active: #3a3a3a;
+    --bl-check: #A0D585;
+    --bl-text: #f0f0f0;
+    --bl-muted: #888888;
+    --bl-border: #0d0d0d;
+    --bl-highlight: #A0D585;
+  }
+  body.light-mode {
+    --bg: #f0f0f0;
+    --surface: #e0e0e0;
+    --surface2: #d0d0d0;
+    --surface3: #c0c0c0;
+    --border: #c0c0c0;
+    --border2: #aaaaaa;
+    --accent: #2F6B3F;
+    --accent3: #111111;
+    --orange: #E8853A;
+    --teal: #2A8B78;
+    --purple: #6B4AB0;
+    --text: #111111;
+    --muted: #555555;
+    --bl-bg: #e0e0e0;
+    --bl-panel: #d0d0d0;
+    --bl-header: #c0c0c0;
+    --bl-active: #2F6B3F;
+    --bl-check: #2F6B3F;
+    --bl-text: #111111;
+    --bl-muted: #555555;
+    --bl-border: #c0c0c0;
+    --bl-highlight: #2F6B3F;
+  }
+  body.light-mode::before { opacity: 0.08; }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background .3s, color .3s;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.25;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .wrap { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 60px 24px 100px; }
+
+  /* ─── HEADER ─── */
+  header { margin-bottom: 56px; }
+  .tag { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .18em; color: var(--accent); text-transform: uppercase; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .tag::before { content: ''; width: 28px; height: 1px; background: var(--accent); }
+  .header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  h1 { font-family: 'Syne', sans-serif; font-size: clamp(2.2rem,5.5vw,3.6rem); font-weight: 800; line-height: 1.05; letter-spacing: -.03em; }
+  h1 span { color: var(--accent); }
+  .je-badge { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .12em; background: rgba(255,169,90,.1); border: 1px solid rgba(255,169,90,.5); color: var(--orange); padding: 6px 14px; border-radius: 3px; white-space: nowrap; align-self: center; }
+  .subtitle { font-family: 'Syne', sans-serif; margin-top: 14px; color: var(--muted); font-size: .92rem; font-weight: 400; max-width: 520px; line-height: 1.75; }
+
+  .theme-toggle { display: flex; gap: 6px; margin-top: 0; }
+  .theme-btn { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; padding: 7px 18px; border-radius: 3px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 7px; }
+  .theme-btn:hover { color: var(--text); border-color: var(--border2); }
+  .theme-btn.active { background: rgba(160,213,133,.1); border-color: rgba(160,213,133,.4); color: var(--accent); }
+  .theme-btn .tb-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .theme-btn.dark-btn .tb-dot { background: #111214; border: 1px solid #2d4263; }
+  .theme-btn.light-btn .tb-dot { background: #ecdbba; border: 1px solid #b89e6e; }
+  body.light-mode .theme-btn.dark-btn { background: var(--surface); color: var(--muted); border-color: var(--border); }
+  body.light-mode .theme-btn.light-btn { background: rgba(47,107,63,.1); border-color: rgba(47,107,63,.4); color: var(--accent); }
+
+  /* ─── NAV ─── */
+  .nav { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 48px; flex-wrap: wrap; }
+  .nav-btn { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 10px 16px; background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); cursor: pointer; transition: color .2s, border-color .2s; margin-bottom: -1px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ─── SECTIONS ─── */
+  .section { display: none; }
+  .section.active { display: block; animation: fadeUp .35s ease forwards; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .section-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ─── CARDS ─── */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 24px 28px; margin-bottom: 12px; transition: border-color .2s; }
+  .card:hover { border-color: var(--border2); }
+  .card-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 10px; }
+  .step-num { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--orange); background: rgba(255,169,90,.1); border: 1px solid rgba(255,169,90,.3); padding: 4px 10px; border-radius: 2px; white-space: nowrap; margin-top: 3px; }
+
+  .card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+  .card p { color: var(--muted); font-size: .88rem; line-height: 1.75; font-weight: 400; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  @media(max-width:600px){ .grid2 { grid-template-columns: 1fr; } }
+  .feat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 20px; transition: border-color .2s, background .2s; }
+  .feat-card:hover { border-color: var(--border2); background: var(--surface2); }
+  .feat-icon { font-size: 22px; margin-bottom: 10px; }
+  .feat-card h4 { font-size: .93rem; font-weight: 600; margin-bottom: 6px; }
+  .feat-card p { font-size: .82rem; color: var(--muted); line-height: 1.65; font-weight: 400; }
+
+  kbd { font-family: 'Space Mono', monospace; font-size: 12px; background: var(--surface2); border: 1px solid var(--border); border-bottom: 2px solid var(--border); padding: 3px 9px; border-radius: 3px; color: var(--accent3); }
+  code { font-family: 'Space Mono', monospace; font-size: .82em; color: var(--accent3); background: rgba(255,255,255,.06); padding: 1px 6px; border-radius: 2px; }
+  body.light-mode code { background: rgba(0,0,0,.07); }
+
+  .accordion { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .accordion-btn { width: 100%; background: var(--surface); border: none; padding: 17px 22px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: .92rem; font-weight: 600; color: var(--text); text-align: left; transition: background .2s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .accordion-btn:hover { background: var(--surface2); }
+  .accordion-chevron { font-size: 11px; color: var(--muted); transition: transform .25s; flex-shrink: 0; }
+  .accordion.open .accordion-chevron { transform: rotate(180deg); }
+  .accordion-body { max-height: 0; overflow: hidden; transition: max-height .3s ease, padding .3s; background: var(--surface2); font-size: .87rem; color: var(--muted); line-height: 1.75; font-weight: 400; }
+  .accordion.open .accordion-body { max-height: 600px; padding: 16px 22px 20px; }
+
+  /* ─── BLENDER PANEL SIMULATOR ─── */
+  .sim-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .dot-live { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); animation: pulse 2s infinite; flex-shrink: 0; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  .bl-sidebar { background: var(--bl-bg); border: 1px solid #0a0a0c; border-radius: 3px; overflow: hidden; font-family: 'Space Mono', monospace; box-shadow: 0 8px 32px rgba(0,0,0,.5); user-select: none; }
+  .bl-inner { display: flex; position: relative; min-height: 320px; }
+  .bl-content { flex: 1; padding: 5px; overflow: hidden; }
+  .bl-tab-col { display: flex; flex-direction: column; background: var(--bl-panel); border-left: 1px solid var(--bl-border); width: 22px; }
+  .bl-tab-btn { writing-mode: vertical-rl; text-orientation: mixed; transform: rotate(180deg); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; padding: 10px 4px; cursor: pointer; color: var(--bl-muted); background: none; border: none; transition: color .15s, background .15s; font-family: 'Space Mono', monospace; border-bottom: 1px solid var(--bl-border); white-space: nowrap; overflow: hidden; }
+  .bl-tab-btn:hover { color: var(--bl-text); background: rgba(255,255,255,.05); }
+  .bl-tab-btn.active { color: var(--bl-text); background: var(--bl-bg); }
+  .bl-panel-block { margin-top: 3px; border-top: 1px solid var(--bl-border); }
+  .bl-panel-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; background: var(--bl-panel); font-size: 11px; font-weight: 700; color: var(--bl-text); letter-spacing: .04em; }
+  .bl-panel-body { padding: 5px 6px; }
+  .bl-box { background: var(--bl-panel); border: 1px solid var(--bl-border); border-radius: 2px; padding: 6px 8px; margin-bottom: 4px; font-size: 10px; color: var(--bl-text); transition: border-color .15s; }
+  .bl-box-head { font-size: 10px; color: var(--bl-text); display: flex; align-items: center; gap: 4px; margin-bottom: 5px; }
+  .bl-box-head .chevron { font-size: 8px; color: var(--bl-muted); }
+  .bl-field { background: var(--bl-bg); border: 1px solid var(--bl-border); border-radius: 2px; padding: 3px 7px; font-size: 10px; color: var(--bl-muted); font-family: 'Space Mono', monospace; width: 100%; margin-bottom: 3px; }
+  .bl-row2 { display: flex; gap: 4px; margin-bottom: 3px; }
+  .bl-field-sm { flex: 1; background: var(--bl-bg); border: 1px solid var(--bl-border); border-radius: 2px; padding: 3px 6px; font-size: 9px; color: var(--bl-text); font-family: 'Space Mono', monospace; text-align: right; }
+  .bl-field-lbl { flex: 1; background: var(--bl-bg); border: 1px solid var(--bl-border); border-radius: 2px; padding: 3px 6px; font-size: 9px; color: var(--bl-muted); font-family: 'Space Mono', monospace; }
+  .bl-btn { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--bl-panel); border: 1px solid var(--bl-border); padding: 5px 8px; border-radius: 2px; font-size: 9px; color: var(--bl-text); cursor: default; font-family: 'Space Mono', monospace; width: 100%; margin-bottom: 3px; transition: background .15s; }
+  .bl-btn:hover { background: var(--bl-header); }
+  .bl-btn.primary { background: var(--bl-active); }
+  .bl-btn.render-btn { background: var(--bl-header); font-weight: 700; letter-spacing: .08em; font-size: 10px; padding: 9px; }
+  .bl-toggle { display: flex; align-items: center; gap: 5px; background: var(--bl-bg); border: 1px solid var(--bl-border); border-radius: 2px; padding: 3px 7px; font-size: 9px; color: var(--bl-text); margin-bottom: 3px; cursor: pointer; }
+  .bl-toggle-check { width: 11px; height: 11px; border: 1px solid var(--bl-border); border-radius: 2px; background: var(--bl-check); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .bl-toggle-check.off { background: var(--bl-panel); }
+  .bl-info { display: flex; align-items: center; gap: 5px; background: var(--bl-bg); border: 1px solid var(--bl-border); border-radius: 2px; padding: 3px 7px; font-size: 9px; color: var(--bl-muted); }
+  .bl-list { background: var(--bl-bg); border: 1px solid var(--bl-border); border-radius: 2px; padding: 4px 6px; margin-bottom: 3px; min-height: 38px; }
+  .bl-list-row { display: flex; align-items: center; gap: 5px; font-size: 9px; color: var(--bl-text); padding: 2px 0; }
+  .bl-list-row.active-row { color: var(--bl-highlight); }
+  .bl-list-x { color: var(--bl-check); font-size: 10px; cursor: pointer; margin-left: auto; }
+  .bl-split-row { display: flex; gap: 4px; }
+  .bl-name-field { background: var(--bl-bg); border: 1px solid var(--bl-border); border-radius: 2px; padding: 3px 6px; font-size: 9px; color: var(--bl-text); font-family: 'Space Mono', monospace; width: 70px; flex-shrink: 0; }
+  .bl-col-field { flex: 1; background: var(--bl-bg); border: 1px solid var(--bl-border); border-radius: 2px; padding: 3px 6px; font-size: 9px; color: var(--bl-muted); font-family: 'Space Mono', monospace; }
+  .bl-col-icon { font-size: 10px; margin-right: 2px; }
+  .bl-anchor-row { display: flex; align-items: center; gap: 4px; background: var(--bl-bg); border: 1px solid var(--bl-border); border-radius: 2px; padding: 3px 6px; font-size: 9px; color: var(--bl-muted); font-family: 'Space Mono', monospace; width: 100%; margin-top: 3px; }
+  .bl-x-btn { color: var(--bl-muted); font-size: 9px; flex-shrink: 0; cursor: pointer; }
+  .bl-x-btn:hover { color: var(--bl-text); }
+
+  /* ─── FLOW DIAGRAM ─── */
+  .flow-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 24px; margin-bottom: 14px; }
+  .flow-row { display: flex; align-items: stretch; gap: 0; margin-bottom: 8px; flex-wrap: wrap; row-gap: 8px; }
+  .flow-node { background: var(--surface2); border: 1px solid var(--border2); border-radius: 4px; padding: 10px 14px; font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text); text-align: center; min-width: 110px; flex: 1; }
+  .flow-node.active { border-color: var(--accent); color: var(--accent); background: rgba(160,213,133,.08); }
+  .flow-node.secondary { border-color: var(--teal); color: var(--teal); background: rgba(110,200,180,.06); }
+  .flow-node.purple { border-color: var(--purple); color: var(--purple); background: rgba(168,136,245,.06); }
+  .flow-arrow { display: flex; align-items: center; padding: 0 8px; color: var(--border2); font-size: 16px; flex-shrink: 0; }
+  .flow-arrow.accent { color: var(--accent); }
+  .flow-label { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+
+  /* ─── OUTPUT TREE ─── */
+  .output-tree { background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 14px 18px; font-family: 'Space Mono', monospace; font-size: 12px; line-height: 2; color: var(--muted); margin-bottom: 12px; }
+  .output-tree .folder { color: var(--accent3); font-weight: 700; }
+  .output-tree .file { color: var(--accent); }
+  .output-tree .dim { opacity: .5; }
+
+  /* ─── FILE TREE ─── */
+  .tree-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
+  .tree-header { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface2); letter-spacing: .06em; }
+  .tree { padding: 10px 8px; }
+  .tree-item { display: flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 3px; font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); transition: background .15s; }
+  .tree-item.clickable { cursor: pointer; }
+  .tree-item.clickable:hover { background: var(--surface2); color: var(--text); }
+  .tree-item.selected { background: rgba(160,213,133,.1); color: var(--text); }
+  .tree-indent { width: 16px; flex-shrink: 0; }
+  .tree-connector { width: 20px; flex-shrink: 0; color: var(--border2); }
+  .tree-icon { font-size: 13px; flex-shrink: 0; }
+  .tree-name { font-size: 11px; }
+  .tree-name.zip { color: var(--accent); }
+  .tree-name.folder { color: var(--accent3); }
+  .tree-name.py { color: var(--orange); }
+  .tree-name.init { color: var(--purple); }
+  .tree-badge { font-size: 9px; letter-spacing: .1em; padding: 2px 7px; border-radius: 2px; font-family: 'Space Mono', monospace; margin-left: auto; flex-shrink: 0; }
+  .badge-main { background: rgba(160,213,133,.12); color: var(--accent); border: 1px solid rgba(160,213,133,.3); }
+  .badge-focus { background: rgba(160,213,133,.18); color: var(--accent); border: 1px solid rgba(160,213,133,.5); font-weight: 700; }
+  .badge-module { background: rgba(255,255,255,.05); color: var(--muted); border: 1px solid var(--border); }
+  .file-detail-card { background: var(--surface); border: 1px solid var(--accent3); border-radius: 4px; padding: 20px 24px; margin-bottom: 12px; display: none; }
+  .file-detail-card .fd-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .file-detail-card .fd-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+  .file-detail-card .fd-desc { font-size: .86rem; color: var(--muted); line-height: 1.75; }
+
+  /* ─── PANEL SECTION ─── */
+  .panel-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 16px; margin-bottom: 20px; align-items: start; }
+  @media(max-width:700px) { .panel-grid { grid-template-columns: 1fr !important; } .panel-col-sim { order:1; } .panel-col-info { order:2; } }
+
+  .sp-acc { border-bottom: 1px solid var(--border); }
+  .sp-acc-head { display: flex; align-items: center; gap: 10px; padding: 13px 16px; cursor: pointer; transition: background .15s; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .sp-acc-head:hover { background: rgba(255,255,255,.04); }
+  .sp-acc.open .sp-acc-head { background: rgba(160,213,133,.07); }
+  .sp-acc-icon { font-size: 17px; flex-shrink: 0; }
+  .sp-acc-title { flex: 1; font-size: .88rem; font-weight: 600; color: var(--muted); transition: color .15s; }
+  .sp-acc.open .sp-acc-title { color: var(--accent); }
+  .sp-acc-chevron { font-size: 10px; color: var(--muted); transition: transform .25s; flex-shrink: 0; }
+  .sp-acc.open .sp-acc-chevron { transform: rotate(180deg); color: var(--accent); }
+  .sp-acc-body { max-height: 0; overflow: hidden; transition: max-height .3s ease, padding .3s; font-size: .78rem; color: var(--muted); line-height: 1.7; padding: 0 16px 0 43px; background: rgba(160,213,133,.04); }
+  .sp-acc.open .sp-acc-body { max-height: 300px; padding: 0 16px 14px 43px; }
+
+  /* ─── SHORTCUT TABLE ─── */
+  .shortcut-table { width: 100%; border-collapse: collapse; font-size: .87rem; }
+  .shortcut-table tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+  .shortcut-table tr:hover { background: var(--surface2); }
+  .shortcut-table tr:last-child { border-bottom: none; }
+  .shortcut-table td { padding: 13px 20px; color: var(--muted); }
+  .shortcut-table td:first-child { width: 160px; min-width: 160px; white-space: nowrap; color: var(--text); }
+
+  footer { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); flex-wrap: wrap; gap: 8px; position: relative; z-index: 1; }
+  .dot-f { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); margin-right: 6px; animation: pulse 2s infinite; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="tag">Blender Addon · Documentation</div>
+    <div class="header-row">
+      <div>
+        <h1>Variant<br><span>Randomizer</span></h1>
+        <div style="display:flex; align-items:center; gap:6px; margin-top:14px; flex-wrap:wrap;">
+          <div class="je-badge">JE ADD-ON · GUIDE</div>
+          <button class="theme-btn dark-btn active" id="theme-dark" onclick="setTheme('dark')"><span class="tb-dot"></span>DARK</button>
+          <button class="theme-btn light-btn" id="theme-light" onclick="setTheme('light')"><span class="tb-dot"></span>LIGHT</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAV — same order as Layer Batch: Quick Start / How It Works / Panel / Output / File Structure / FAQ -->
+  <nav class="nav">
+    <button class="nav-btn active" onclick="switchTab('start', this)">Quick Start</button>
+    <button class="nav-btn" onclick="switchTab('panel', this)">Panel</button>
+    <button class="nav-btn" onclick="switchTab('shortcut', this)">SHORTCUTS</button>
+    <button class="nav-btn" onclick="switchTab('file', this)">Addon Structure</button>
+    <button class="nav-btn" onclick="switchTab('tutorial', this)">Tutorial</button>
+    <button class="nav-btn" onclick="switchTab('faq', this)">FAQ</button>
+  </nav>
+
+  <!-- ══ TAB: QUICK START ══ -->
+  <div class="section active" id="tab-start">
+    <div class="section-label">How To Use</div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="step-num">01</div>
+        <div>
+          <h3>Aktifkan Panel di Panel Visibility</h3>
+          <p>Tekan <kbd>N</kbd> → tab <kbd>JE</kbd> → buka <strong>Panel Visibility</strong>, centang <strong>Batch Collection Exporter</strong>. Panel muncul di bawahnya.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="step-num">02</div>
+        <div style="flex:1">
+          <h3>Create Default Collections</h3>
+          <p style="margin-bottom:14px">Di bagian <strong>Variant Parts</strong>, klik tombol <code>+</code> atau jalankan operator <em>Create Default Collections</em> — struktur berikut dibuat otomatis di Outliner:</p>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:14px 16px;font-family:'Space Mono',monospace;font-size:11px;">
+            <!-- Scene Collection header -->
+            <div style="display:grid;grid-template-columns:1fr auto;align-items:center;padding:3px 0;">
+              <span style="color:var(--muted);">📁 Scene Collection</span>
+            </div>
+            <!-- rows wrapper with left border -->
+            <div style="padding-left:18px;border-left:1px dashed var(--border2);margin-left:6px;">
+              <!-- BASE -->
+              <div style="display:grid;grid-template-columns:160px auto;align-items:center;padding:3px 0;color:var(--orange);">
+                <span>📂 BASE</span>
+                <span style="font-size:9px;background:rgba(255,169,90,.1);border:1px solid rgba(255,169,90,.3);color:var(--orange);padding:1px 7px;border-radius:2px;justify-self:start;">base mesh</span>
+              </div>
+              <!-- MALE BASE & FEMALE BASE sub -->
+              <div style="padding-left:18px;border-left:1px dashed var(--border2);margin-left:6px;">
+                <div style="display:grid;grid-template-columns:136px auto;align-items:center;padding:3px 0;color:var(--orange);opacity:.8;">
+                  <span>📂 MALE BASE</span>
+                  <span style="font-size:9px;background:rgba(255,169,90,.07);border:1px solid rgba(255,169,90,.2);color:var(--orange);padding:1px 7px;border-radius:2px;justify-self:start;">slot</span>
+                </div>
+                <div style="display:grid;grid-template-columns:136px auto;align-items:center;padding:3px 0;color:var(--orange);opacity:.8;">
+                  <span>📂 FEMALE BASE</span>
+                  <span style="font-size:9px;background:rgba(255,169,90,.07);border:1px solid rgba(255,169,90,.2);color:var(--orange);padding:1px 7px;border-radius:2px;justify-self:start;">slot</span>
+                </div>
+              </div>
+              <!-- COSTUME -->
+              <div style="display:grid;grid-template-columns:160px auto;align-items:center;padding:3px 0;color:var(--accent);">
+                <span>📂 COSTUME</span>
+                <span style="font-size:9px;background:rgba(160,213,133,.08);border:1px solid rgba(160,213,133,.3);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">outfit</span>
+              </div>
+              <!-- HAIRSTYLES -->
+              <div style="display:grid;grid-template-columns:160px auto;align-items:center;padding:3px 0;color:var(--accent);">
+                <span>📂 HAIRSTYLES</span>
+                <span style="font-size:9px;background:rgba(160,213,133,.08);border:1px solid rgba(160,213,133,.3);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">hair</span>
+              </div>
+              <!-- FACIAL HAIR -->
+              <div style="display:grid;grid-template-columns:160px auto;align-items:center;padding:3px 0;color:var(--accent);">
+                <span>📂 FACIAL HAIR</span>
+                <span style="font-size:9px;background:rgba(160,213,133,.08);border:1px solid rgba(160,213,133,.3);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">beard / brow</span>
+              </div>
+              <!-- ACCESSORIES -->
+              <div style="display:grid;grid-template-columns:160px auto;align-items:center;padding:3px 0;color:var(--accent);">
+                <span>📂 ACCESSORIES</span>
+                <span style="font-size:9px;background:rgba(160,213,133,.08);border:1px solid rgba(160,213,133,.3);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">acc</span>
+              </div>
+              <!-- PROP ITEMS -->
+              <div style="display:grid;grid-template-columns:160px auto;align-items:center;padding:3px 0;color:var(--accent);">
+                <span>📂 PROP ITEMS</span>
+                <span style="font-size:9px;background:rgba(160,213,133,.08);border:1px solid rgba(160,213,133,.3);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">prop</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="step-num">03</div>
+        <div style="flex:1">
+          <h3>Populate Collections with Objects</h3>
+          <p style="margin-bottom:14px">Untuk setiap kategori, buat <strong>sub-collection</strong> di dalam collection induknya. Setiap sub-collection = satu opsi varian yang bisa dipilih secara acak:</p>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:14px 16px;font-family:'Space Mono',monospace;font-size:11px;">
+            <!-- Scene Collection -->
+            <div style="display:grid;grid-template-columns:160px auto;align-items:center;padding:3px 0;color:var(--muted);">
+              <span>📁 Scene Collection</span>
+            </div>
+            <div style="padding-left:18px;border-left:1px dashed var(--border2);margin-left:6px;">
+
+              <!-- COSTUME -->
+              <div style="display:grid;grid-template-columns:160px auto;align-items:center;padding:3px 0;color:var(--accent);">
+                <span>📂 COSTUME</span>
+                <span style="font-size:9px;background:rgba(160,213,133,.08);border:1px solid rgba(160,213,133,.3);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">outfit</span>
+              </div>
+              <div style="padding-left:18px;border-left:1px dashed var(--border2);margin-left:6px;">
+                <div style="display:grid;grid-template-columns:136px auto;align-items:center;padding:3px 0;color:var(--accent);opacity:.8;">
+                  <span>📂 Armor</span>
+                  <span style="font-size:9px;background:rgba(160,213,133,.05);border:1px solid rgba(160,213,133,.2);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">variant</span>
+                </div>
+                <div style="display:grid;grid-template-columns:136px auto;align-items:center;padding:3px 0;color:var(--accent);opacity:.8;">
+                  <span>📂 Robe</span>
+                  <span style="font-size:9px;background:rgba(160,213,133,.05);border:1px solid rgba(160,213,133,.2);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">variant</span>
+                </div>
+                <div style="display:grid;grid-template-columns:136px auto;align-items:center;padding:3px 0;color:var(--accent);opacity:.8;">
+                  <span>📂 Casual</span>
+                  <span style="font-size:9px;background:rgba(160,213,133,.05);border:1px solid rgba(160,213,133,.2);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">variant</span>
+                </div>
+              </div>
+
+              <!-- HAIRSTYLES -->
+              <div style="display:grid;grid-template-columns:160px auto;align-items:center;padding:3px 0;color:var(--accent);">
+                <span>📂 HAIRSTYLES</span>
+                <span style="font-size:9px;background:rgba(160,213,133,.08);border:1px solid rgba(160,213,133,.3);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">hair</span>
+              </div>
+              <div style="padding-left:18px;border-left:1px dashed var(--border2);margin-left:6px;">
+                <div style="display:grid;grid-template-columns:136px auto;align-items:center;padding:3px 0;color:var(--accent);opacity:.8;">
+                  <span>📂 Short</span>
+                  <span style="font-size:9px;background:rgba(160,213,133,.05);border:1px solid rgba(160,213,133,.2);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">variant</span>
+                </div>
+                <div style="display:grid;grid-template-columns:136px auto;align-items:center;padding:3px 0;color:var(--accent);opacity:.8;">
+                  <span>📂 Long</span>
+                  <span style="font-size:9px;background:rgba(160,213,133,.05);border:1px solid rgba(160,213,133,.2);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">variant</span>
+                </div>
+              </div>
+
+              <!-- dst -->
+              <div style="padding:4px 0;color:var(--muted);font-size:10px;opacity:.6;">· · · dst</div>
+
+            </div>
+            <div style="margin-top:10px;padding:8px 12px;background:rgba(160,213,133,.06);border:1px solid rgba(160,213,133,.2);border-radius:3px;font-size:10px;color:var(--accent);letter-spacing:.04em;">
+              ✦ &nbsp;Setiap sub-collection = 1 opsi varian yang dipilih secara acak saat Generate
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="step-num">04</div>
+        <div style="flex:1">
+          <h3>Set Skin Materials</h3>
+          <p style="margin-bottom:14px">Di bagian <strong>Skin Variants</strong>, assign material ke setiap slot. Add-on akan mengganti material pada mesh base yang namanya mengandung kata <code>skin</code> atau <code>kulit</code>:</p>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:14px 16px;font-family:'Space Mono',monospace;font-size:11px;">
+
+            <!-- Header panel sim -->
+            <div style="font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Skin Variants Panel</div>
+
+            <!-- Slot rows -->
+            <div style="display:grid;grid-template-columns:24px 130px 1fr auto;align-items:center;gap:6px;padding:5px 8px;background:var(--surface3);border:1px solid var(--border2);border-radius:3px;margin-bottom:4px;">
+              <span style="color:var(--muted);font-size:10px;">01</span>
+              <span style="color:var(--accent3);">Dark Skin</span>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <div style="width:12px;height:12px;border-radius:2px;background:#5C3317;border:1px solid var(--border2);flex-shrink:0;"></div>
+                <span style="color:var(--muted);font-size:10px;">M_Skin_Dark</span>
+              </div>
+              <span style="font-size:9px;background:rgba(160,213,133,.1);border:1px solid rgba(160,213,133,.3);color:var(--accent);padding:1px 7px;border-radius:2px;">assigned</span>
+            </div>
+            <div style="display:grid;grid-template-columns:24px 130px 1fr auto;align-items:center;gap:6px;padding:5px 8px;background:var(--surface3);border:1px solid var(--border2);border-radius:3px;margin-bottom:4px;">
+              <span style="color:var(--muted);font-size:10px;">02</span>
+              <span style="color:var(--accent3);">Light Skin</span>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <div style="width:12px;height:12px;border-radius:2px;background:#E8C49A;border:1px solid var(--border2);flex-shrink:0;"></div>
+                <span style="color:var(--muted);font-size:10px;">M_Skin_Light</span>
+              </div>
+              <span style="font-size:9px;background:rgba(160,213,133,.1);border:1px solid rgba(160,213,133,.3);color:var(--accent);padding:1px 7px;border-radius:2px;">assigned</span>
+            </div>
+            <div style="display:grid;grid-template-columns:24px 130px 1fr auto;align-items:center;gap:6px;padding:5px 8px;background:var(--surface3);border:1px solid var(--border2);border-radius:3px;margin-bottom:10px;">
+              <span style="color:var(--muted);font-size:10px;">03</span>
+              <span style="color:var(--accent3);">Tan Skin</span>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <div style="width:12px;height:12px;border-radius:2px;background:#C68642;border:1px solid var(--border2);flex-shrink:0;"></div>
+                <span style="color:var(--muted);font-size:10px;">M_Skin_Tan</span>
+              </div>
+              <span style="font-size:9px;background:rgba(160,213,133,.1);border:1px solid rgba(160,213,133,.3);color:var(--accent);padding:1px 7px;border-radius:2px;">assigned</span>
+            </div>
+
+            <!-- Info note -->
+            <div style="padding:8px 12px;background:rgba(255,169,90,.06);border:1px solid rgba(255,169,90,.2);border-radius:3px;font-size:10px;color:var(--orange);letter-spacing:.04em;">
+              ⚠ &nbsp;Nama material harus mengandung kata <strong>skin</strong> atau <strong>kulit</strong> agar terdeteksi otomatis
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="step-num">05</div>
+        <div style="flex:1">
+          <h3>Generate!</h3>
+          <p style="margin-bottom:14px">Atur jumlah style yang diinginkan lalu klik <strong>GENERATE</strong>. Semua hasil disimpan otomatis ke struktur output berikut:</p>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:14px 16px;font-family:'Space Mono',monospace;font-size:11px;">
+
+            <!-- Generate Amount field -->
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+              <span style="color:var(--muted);font-size:10px;letter-spacing:.08em;">GENERATE AMOUNT</span>
+              <div style="background:var(--surface3);border:1px solid var(--border2);border-radius:3px;padding:3px 14px;color:var(--accent3);font-size:11px;min-width:40px;text-align:center;">3</div>
+              <div style="flex:1;background:var(--accent);border-radius:3px;padding:5px 14px;color:#111;font-size:10px;font-weight:700;letter-spacing:.12em;text-align:center;cursor:default;">▶ GENERATE</div>
+            </div>
+
+            <!-- Output tree -->
+            <div style="display:grid;grid-template-columns:160px auto;align-items:center;padding:3px 0;color:var(--muted);">
+              <span>📁 Scene Collection</span>
+            </div>
+            <div style="padding-left:18px;border-left:1px dashed var(--border2);margin-left:6px;">
+              <div style="display:grid;grid-template-columns:160px auto;align-items:center;padding:3px 0;color:var(--accent);">
+                <span>📂 RESULTS</span>
+                <span style="font-size:9px;background:rgba(160,213,133,.1);border:1px solid rgba(160,213,133,.3);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">output</span>
+              </div>
+              <div style="padding-left:18px;border-left:1px dashed var(--border2);margin-left:6px;">
+                <div style="display:grid;grid-template-columns:136px auto;align-items:center;padding:3px 0;color:var(--accent);opacity:.9;">
+                  <span>📂 STYLE_01</span>
+                  <span style="font-size:9px;background:rgba(160,213,133,.07);border:1px solid rgba(160,213,133,.2);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">generated</span>
+                </div>
+                <div style="display:grid;grid-template-columns:136px auto;align-items:center;padding:3px 0;color:var(--accent);opacity:.9;">
+                  <span>📂 STYLE_02</span>
+                  <span style="font-size:9px;background:rgba(160,213,133,.07);border:1px solid rgba(160,213,133,.2);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">generated</span>
+                </div>
+                <div style="display:grid;grid-template-columns:136px auto;align-items:center;padding:3px 0;color:var(--accent);opacity:.9;">
+                  <span>📂 STYLE_03</span>
+                  <span style="font-size:9px;background:rgba(160,213,133,.07);border:1px solid rgba(160,213,133,.2);color:var(--accent);padding:1px 7px;border-radius:2px;justify-self:start;">generated</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Info note -->
+            <div style="margin-top:10px;padding:8px 12px;background:rgba(160,213,133,.06);border:1px solid rgba(160,213,133,.2);border-radius:3px;font-size:10px;color:var(--accent);letter-spacing:.04em;">
+              ✦ &nbsp;Setiap STYLE berisi kombinasi unik — Base × Skin × Costume × Hair × dst
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label" style="margin-top:32px">Features Overview</div>
+
+    <div class="grid2">
+      <div class="feat-card">
+        <div class="feat-icon">🎲</div>
+        <h4>Randomize Outfit</h4>
+        <p>Pilih kombinasi acak dari Costume, Hairstyle, Facial Hair, Accessories, dan Prop Items — setiap slot dipilih dari sub-collection yang tersedia.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🧬</div>
+        <h4>Multi-Base + Skin</h4>
+        <p>Mendukung beberapa base mesh (Male / Female) dan beberapa varian skin material. Setiap kombinasi Base × Skin × Outfit dihitung sebagai style unik.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📦</div>
+        <h4>Extra Parts</h4>
+        <p>Tambahkan kategori kustom di luar kategori default — misalnya Wings, Tail, Weapon, atau bagian apa pun yang dibutuhkan proyekmu.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📐</div>
+        <h4>Grid Arrange</h4>
+        <p>Susun semua style hasil generate ke dalam grid rapi secara otomatis. Atur jumlah kolom dan spacing langsung dari panel.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔢</div>
+        <h4>Combination Counter</h4>
+        <p>Menampilkan total style unik secara real-time: Base × Skin × Costume × Hairstyle × … dikalkulasi otomatis.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🗂️</div>
+        <h4>Auto Collection Setup</h4>
+        <p>Operator <em>Create Default Collections</em> membuat seluruh struktur collection Blender sekaligus — termasuk migrasi data lama yang sudah ada.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: HOW IT WORKS ══ -->
+  <div class="section" id="tab-panel">
+    <div class="section-label">Panel Contents</div>
+
+    <div class="panel-grid">
+      <!-- Blender Panel Mockup -->
+      <div class="panel-col-sim">
+        <div class="sim-label"><span class="dot-live"></span>JE · PANEL — INTERAKTIF</div>
+        <div class="bl-sidebar">
+          <div class="bl-inner">
+            <div class="bl-content">
+              <div class="bl-panel-block" style="border-top:none;">
+                <div class="bl-panel-head">
+                  <span>▼ Variant Randomizer</span>
+                  <span style="font-size:9px;color:var(--bl-muted)">⋮⋮⋮</span>
+                </div>
+                <div class="bl-panel-body">
+
+                  <!-- Variant Parts -->
+                  <div class="bl-box" id="box-parts">
+                    <div class="bl-box-head" style="cursor:default;">
+                      <span class="chevron" style="opacity:0;pointer-events:none;">▼</span><span>Variant Parts</span>
+                    </div>
+                    <div id="parts-inner">
+
+                      <!-- Base -->
+                      <div class="bl-box" id="box-base">
+                        <div class="bl-box-head" style="cursor:pointer;justify-content:space-between;" onclick="toggleSection('base-detail', 'eye-base')">
+                          <div style="display:flex;align-items:center;gap:4px;">
+                            <span id="eye-base" style="font-size:10px;">👁️</span>
+                            <span>Base</span>
+                          </div>
+                          <span onclick="event.stopPropagation();" style="color:var(--bl-check);font-size:13px;cursor:pointer;">+</span>
+                        </div>
+                        <div id="base-detail" style="display:block;">
+                          <div style="margin-bottom:3px;">
+                            <div class="bl-split-row" style="margin-bottom:3px;">
+                              <div class="bl-name-field">Male</div>
+                              <div class="bl-col-field"><span class="bl-col-icon">🗂️</span>MALE BASE</div>
+                              <div class="bl-x-btn">✕</div>
+                            </div>
+                            <div class="bl-anchor-row"><span>⊙</span><span>EMPTY_MALE BODY</span><span style="margin-left:auto;font-size:10px;">🔧</span></div>
+                          </div>
+                          <div>
+                            <div class="bl-split-row" style="margin-bottom:3px;">
+                              <div class="bl-name-field">Female</div>
+                              <div class="bl-col-field"><span class="bl-col-icon">🗂️</span>FEMALE BASE</div>
+                              <div class="bl-x-btn">✕</div>
+                            </div>
+                            <div class="bl-anchor-row"><span>⊙</span><span>EMPTY_FEMALE BODY</span><span style="margin-left:auto;font-size:10px;">🔧</span></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Skin Variants -->
+                      <div class="bl-box" id="box-skin">
+                        <div class="bl-box-head" style="cursor:pointer;justify-content:space-between;" onclick="toggleSection('skin-detail', 'eye-skin')">
+                          <div style="display:flex;align-items:center;gap:4px;">
+                            <span id="eye-skin" style="font-size:10px;">👁️</span>
+                            <span>Skin Variants</span>
+                          </div>
+                          <span onclick="event.stopPropagation();" style="color:var(--bl-check);font-size:13px;cursor:pointer;">+</span>
+                        </div>
+                        <div id="skin-detail" style="display:block;">
+                          <div class="bl-split-row" style="margin-bottom:3px;">
+                            <div class="bl-name-field">Dark Skin</div>
+                            <div class="bl-col-field"><span class="bl-col-icon">🌐</span>KULIT GELAP</div>
+                            <div class="bl-x-btn">✕</div>
+                          </div>
+                          <div class="bl-split-row" style="margin-bottom:3px;">
+                            <div class="bl-name-field">Light Skin</div>
+                            <div class="bl-col-field"><span class="bl-col-icon">🌐</span>KULIT CERAH</div>
+                            <div class="bl-x-btn">✕</div>
+                          </div>
+                          <div class="bl-split-row">
+                            <div class="bl-name-field">Tan Skin</div>
+                            <div class="bl-col-field"><span class="bl-col-icon">🌐</span>KULIT TAN</div>
+                            <div class="bl-x-btn">✕</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Costume -->
+                      <div class="bl-box" id="box-costume">
+                        <div class="bl-box-head" style="cursor:pointer;justify-content:space-between;" onclick="toggleSection('costume-detail', 'eye-costume')">
+                          <div style="display:flex;align-items:center;gap:4px;">
+                            <span id="eye-costume" style="font-size:10px;">👁️</span>
+                            <span>Costume / Outfit</span>
+                          </div>
+                          <span style="font-size:9px;color:var(--bl-muted);">(5)</span>
+                        </div>
+                        <div id="costume-detail" style="display:block;">
+                          <div class="bl-col-field" style="display:flex;align-items:center;gap:4px;color:var(--bl-text);"><span>🗂️</span>COSTUME</div>
+                        </div>
+                      </div>
+
+                      <!-- Hairstyles -->
+                      <div class="bl-box" id="box-hair">
+                        <div class="bl-box-head" style="cursor:pointer;justify-content:space-between;" onclick="toggleSection('hair-detail', 'eye-hair')">
+                          <div style="display:flex;align-items:center;gap:4px;">
+                            <span id="eye-hair" style="font-size:10px;">👁️</span>
+                            <span>Hairstyles</span>
+                          </div>
+                          <span style="font-size:9px;color:var(--bl-muted);">(7)</span>
+                        </div>
+                        <div id="hair-detail" style="display:block;">
+                          <div class="bl-col-field" style="display:flex;align-items:center;gap:4px;color:var(--bl-text);"><span>🗂️</span>HAIRSTYLES</div>
+                        </div>
+                      </div>
+
+                      <!-- Facial Hair -->
+                      <div class="bl-box" id="box-facial">
+                        <div class="bl-box-head" style="cursor:pointer;justify-content:space-between;" onclick="toggleSection('facial-detail', 'eye-facial')">
+                          <div style="display:flex;align-items:center;gap:4px;">
+                            <span id="eye-facial" style="font-size:10px;">👁️</span>
+                            <span>Facial Hair</span>
+                          </div>
+                          <span style="font-size:9px;color:var(--bl-muted);">(4)</span>
+                        </div>
+                        <div id="facial-detail" style="display:block;">
+                          <div class="bl-col-field" style="display:flex;align-items:center;gap:4px;color:var(--bl-text);"><span>🗂️</span>FACIAL HAIR</div>
+                        </div>
+                      </div>
+
+                      <!-- Accessories -->
+                      <div class="bl-box" id="box-acc">
+                        <div class="bl-box-head" style="cursor:pointer;justify-content:space-between;" onclick="toggleSection('acc-detail', 'eye-acc')">
+                          <div style="display:flex;align-items:center;gap:4px;">
+                            <span id="eye-acc" style="font-size:10px;">👁️</span>
+                            <span>Accessories</span>
+                          </div>
+                          <span style="font-size:9px;color:var(--bl-muted);">(6)</span>
+                        </div>
+                        <div id="acc-detail" style="display:block;">
+                          <div class="bl-col-field" style="display:flex;align-items:center;gap:4px;color:var(--bl-text);"><span>🗂️</span>ACCESSORIES</div>
+                        </div>
+                      </div>
+
+                      <!-- Prop Items -->
+                      <div class="bl-box" id="box-prop">
+                        <div class="bl-box-head" style="cursor:pointer;justify-content:space-between;" onclick="toggleSection('prop-detail', 'eye-prop')">
+                          <div style="display:flex;align-items:center;gap:4px;">
+                            <span id="eye-prop" style="font-size:10px;">👁️</span>
+                            <span>Prop Items</span>
+                          </div>
+                          <span style="font-size:9px;color:var(--bl-muted);">(3)</span>
+                        </div>
+                        <div id="prop-detail" style="display:block;">
+                          <div class="bl-col-field" style="display:flex;align-items:center;gap:4px;color:var(--bl-text);"><span>🗂️</span>PROP ITEMS</div>
+                        </div>
+                      </div>
+
+                      <!-- Extra Parts -->
+                      <div class="bl-box" id="box-extra">
+                        <div class="bl-box-head" style="cursor:pointer;justify-content:space-between;" onclick="toggleSection('extra-detail', 'eye-extra')">
+                          <div style="display:flex;align-items:center;gap:4px;">
+                            <span id="eye-extra" style="font-size:10px;">👁️</span>
+                            <span>Extra Parts</span>
+                          </div>
+                          <span onclick="event.stopPropagation();" style="color:var(--bl-check);font-size:13px;cursor:pointer;">+</span>
+                        </div>
+                        <div id="extra-detail" style="display:block;">
+                          <div class="bl-split-row">
+                            <div class="bl-name-field">Wings</div>
+                            <div class="bl-col-field"><span>🗂️</span> WINGS</div>
+                            <div class="bl-x-btn">✕</div>
+                          </div>
+                        </div>
+                      </div>
+
+                    </div><!-- /parts-inner -->
+                  </div>
+
+                  <!-- Output Collection -->
+                  <div class="bl-box" id="box-output">
+                    <div class="bl-box-head" style="cursor:default;">
+                      <span>Output Collection</span>
+                    </div>
+                    <div id="output-detail">
+                      <div class="bl-row2">
+                        <div class="bl-field-lbl" style="display:flex;align-items:center;gap:4px;color:var(--bl-text);"><span>🗂️</span>RESULTS</div>
+                        <div class="bl-field-lbl" style="display:flex;align-items:center;gap:4px;color:var(--bl-text);"><span>📦</span>STYLE</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Arrange -->
+                  <div class="bl-box" id="box-arrange">
+                    <div class="bl-box-head" style="cursor:default;">
+                      <span>Arrange</span>
+                    </div>
+                    <div id="arrange-detail">
+                      <div class="bl-row2" style="margin-bottom:4px;">
+                        <div class="bl-btn" style="flex:1;">⊞</div>
+                        <div class="bl-btn" style="flex:1;">↺</div>
+                        <div class="bl-btn" style="flex:1;">🗑</div>
+                      </div>
+                      <div class="bl-row2">
+                        <div class="bl-field-lbl">Columns</div>
+                        <div class="bl-field-sm">5</div>
+                        <div class="bl-field-lbl">Spacing</div>
+                        <div class="bl-field-sm">2.00</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Generate -->
+                  <div class="bl-box" style="padding:8px;">
+                    <div style="text-align:center;font-size:9px;color:var(--bl-highlight);padding:2px 0 5px;">» Total Combinations : <span id="gen-total">2520</span> «</div>
+
+                    <!-- IDLE -->
+                    <div id="gen-idle">
+                      <div class="bl-row2" style="margin-bottom:0;">
+                        <div class="bl-btn render-btn" onclick="startGenerate()" style="flex:3;cursor:pointer;"><span>✦</span> GENERATE</div>
+                        <div class="bl-field-sm" style="flex:1;">20</div>
+                      </div>
+                    </div>
+
+                    <!-- PROGRESS -->
+                    <div id="gen-progress" style="display:none;">
+                      <div style="font-size:8px;color:var(--bl-muted);margin-bottom:2px;font-family:'Space Mono',monospace;display:flex;justify-content:space-between;letter-spacing:.06em;">
+                        <span>GENERATING</span>
+                        <span id="gen-counter" style="color:var(--bl-text);">0 / 0</span>
+                      </div>
+                      <div style="background:var(--bl-bg);border:1px solid var(--bl-border);border-radius:2px;height:6px;margin-bottom:6px;overflow:hidden;">
+                        <div id="gen-bar" style="height:100%;width:0%;background:rgba(160,213,133,.45);transition:width .5s ease;"></div>
+                      </div>
+                      <div style="background:var(--bl-bg);border:1px solid var(--bl-border);border-radius:2px;padding:6px 8px;margin-bottom:4px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                          <span id="gen-style-label" style="font-size:9px;color:var(--bl-highlight);font-family:'Space Mono',monospace;letter-spacing:.04em;">—</span>
+                          <span id="gen-combo-badge" style="font-size:7px;font-family:'Space Mono',monospace;color:var(--bl-muted);background:rgba(160,213,133,.08);border:1px solid rgba(160,213,133,.2);border-radius:1px;padding:1px 5px;">combo #—</span>
+                        </div>
+                        <div style="background:var(--bl-panel);border:1px solid var(--bl-border);border-radius:2px;height:7px;margin-bottom:4px;overflow:hidden;">
+                          <div id="gen-phase-bar" style="height:100%;width:0%;background:var(--bl-check);transition:width .35s ease;"></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:8px;font-family:'Space Mono',monospace;color:var(--bl-muted);">
+                          <span id="gen-phase-label">initializing...</span>
+                          <span id="gen-obj-counter" style="color:var(--bl-text);">obj 0</span>
+                        </div>
+                      </div>
+                      <div id="gen-log" style="background:var(--bl-bg);border:1px solid var(--bl-border);border-radius:2px;padding:4px 7px;font-size:8px;font-family:'Space Mono',monospace;color:var(--bl-muted);max-height:44px;overflow:hidden;margin-bottom:4px;line-height:1.7;"></div>
+                      <div class="bl-btn" onclick="cancelGenerate()" style="font-size:9px;color:var(--accent);border-color:rgba(160,213,133,.3);cursor:pointer;">✕ Cancel</div>
+                    </div>
+
+                    <!-- DONE -->
+                    <div id="gen-done" style="display:none;">
+                      <!-- Success banner -->
+                      <div style="background:linear-gradient(135deg,rgba(160,213,133,.18) 0%,rgba(160,213,133,.06) 100%);border:1px solid rgba(160,213,133,.5);border-radius:3px;padding:8px 10px;margin-bottom:5px;font-family:'Space Mono',monospace;text-align:center;position:relative;overflow:hidden;">
+                        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--bl-check),transparent);"></div>
+                        <div style="font-size:13px;font-weight:700;color:var(--bl-check);letter-spacing:.08em;margin-bottom:2px;">✦ GENERATE COMPLETE</div>
+                        <div id="gen-done-count" style="font-size:9px;color:var(--bl-muted);letter-spacing:.05em;">—</div>
+                      </div>
+                      <!-- Stats row -->
+                      <div style="display:flex;gap:3px;margin-bottom:5px;font-family:'Space Mono',monospace;">
+                        <div style="flex:1;background:var(--bl-bg);border:1px solid rgba(160,213,133,.2);border-radius:2px;padding:4px 6px;text-align:center;">
+                          <div style="font-size:13px;font-weight:700;color:var(--bl-check);">20</div>
+                          <div style="font-size:7px;color:var(--bl-muted);letter-spacing:.06em;">STYLES</div>
+                        </div>
+                        <div style="flex:1;background:var(--bl-bg);border:1px solid rgba(160,213,133,.2);border-radius:2px;padding:4px 6px;text-align:center;">
+                          <div style="font-size:13px;font-weight:700;color:var(--bl-highlight);">2520</div>
+                          <div style="font-size:7px;color:var(--bl-muted);letter-spacing:.06em;">POOL</div>
+                        </div>
+                        <div style="flex:1;background:var(--bl-bg);border:1px solid rgba(160,213,133,.2);border-radius:2px;padding:4px 6px;text-align:center;">
+                          <div style="font-size:13px;font-weight:700;color:var(--teal);">100%</div>
+                          <div style="font-size:7px;color:var(--bl-muted);letter-spacing:.06em;">UNIQUE</div>
+                        </div>
+                      </div>
+                      <!-- Output info -->
+                      <div id="gen-done-info" style="background:var(--bl-bg);border:1px solid var(--bl-border);border-radius:2px;padding:4px 8px;font-size:8px;color:var(--bl-muted);letter-spacing:.04em;margin-bottom:5px;font-family:'Space Mono',monospace;"></div>
+                      <!-- Style list — scrollable, clearer rows -->
+                      <div style="background:var(--bl-bg);border:1px solid var(--bl-border);border-radius:2px;margin-bottom:5px;font-family:'Space Mono',monospace;overflow:hidden;">
+                        <div style="background:var(--bl-panel);border-bottom:1px solid var(--bl-border);padding:3px 8px;display:flex;justify-content:space-between;font-size:7px;color:var(--bl-muted);letter-spacing:.08em;text-transform:uppercase;">
+                          <span>Style</span><span>Combination</span>
+                        </div>
+                        <div id="gen-done-list" style="padding:3px 0;display:flex;flex-direction:column;gap:0;max-height:112px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(160,213,133,.3) transparent;"></div>
+                      </div>
+                      <div class="bl-btn" onclick="resetGenerate()" style="cursor:pointer;font-size:9px;border-color:rgba(160,213,133,.25);color:var(--bl-check);">↩ Reset</div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+            <div class="bl-tab-col">
+              <div class="bl-tab-btn">Item</div>
+              <div class="bl-tab-btn">Tool</div>
+              <div class="bl-tab-btn">View</div>
+              <div class="bl-tab-btn active">JE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Panel -->
+      <div class="panel-col-info">
+        <div class="sim-label" style="margin-bottom:10px;"><span style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">Info</span></div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow:hidden;">
+          <div style="padding:10px 16px 8px;border-bottom:1px solid var(--border);font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);">Keterangan Bagian</div>
+          <div id="sp-base" class="sp-acc">
+            <div class="sp-acc-head" onclick="spToggle('base')">
+              <span class="sp-acc-icon">🧱</span>
+              <span class="sp-acc-title">Base</span>
+              <span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body">Slot mesh dasar avatar (Male / Female). Tiap slot punya field <em>Collection</em> dan <em>Anchor Object</em>. Tekan <code>+</code> untuk menambah, ✕ untuk menghapus.</div>
+          </div>
+          <div id="sp-skin" class="sp-acc">
+            <div class="sp-acc-head" onclick="spToggle('skin')">
+              <span class="sp-acc-icon">🌐</span>
+              <span class="sp-acc-title">Skin Variants</span>
+              <span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body">Varian material kulit. Material dengan nama mengandung <code>skin</code> atau <code>kulit</code> akan diganti otomatis. Minimal 2 slot agar dihitung sebagai faktor kombinasi.</div>
+          </div>
+          <div id="sp-costume" class="sp-acc">
+            <div class="sp-acc-head" onclick="spToggle('costume')">
+              <span class="sp-acc-icon">👗</span>
+              <span class="sp-acc-title">Costume / Outfit</span>
+              <span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body">Assign Collection induk. Setiap sub-collection di dalamnya = satu opsi costume yang dipilih secara acak saat Generate.</div>
+          </div>
+          <div id="sp-hair" class="sp-acc">
+            <div class="sp-acc-head" onclick="spToggle('hair')">
+              <span class="sp-acc-icon">💇</span>
+              <span class="sp-acc-title">Hairstyles</span>
+              <span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body">Assign Collection induk berisi sub-collection per gaya rambut. Jika tidak di-assign, kategori ini diabaikan dari kalkulasi.</div>
+          </div>
+          <div id="sp-facial" class="sp-acc">
+            <div class="sp-acc-head" onclick="spToggle('facial')">
+              <span class="sp-acc-icon">🧔</span>
+              <span class="sp-acc-title">Facial Hair</span>
+              <span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body">Collection induk untuk variasi jenggot, kumis, dll. Cara kerja sama dengan Hairstyles.</div>
+          </div>
+          <div id="sp-acc2" class="sp-acc">
+            <div class="sp-acc-head" onclick="spToggle('acc2')">
+              <span class="sp-acc-icon">💍</span>
+              <span class="sp-acc-title">Accessories</span>
+              <span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body">Collection induk untuk aksesori (kalung, topi, dll). Jika kosong, diabaikan dari total kombinasi.</div>
+          </div>
+          <div id="sp-prop" class="sp-acc">
+            <div class="sp-acc-head" onclick="spToggle('prop')">
+              <span class="sp-acc-icon">🎒</span>
+              <span class="sp-acc-title">Prop Items</span>
+              <span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body">Collection induk untuk properti (senjata, tas, dll). Sub-collection = satu opsi prop per kombinasi.</div>
+          </div>
+          <div id="sp-extra" class="sp-acc">
+            <div class="sp-acc-head" onclick="spToggle('extra')">
+              <span class="sp-acc-icon">⚙️</span>
+              <span class="sp-acc-title">Extra Parts</span>
+              <span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body">Kategori kustom tambahan. Klik <code>+</code> untuk menambah. Cara kerja sama dengan kategori default.</div>
+          </div>
+          <div id="sp-output" class="sp-acc">
+            <div class="sp-acc-head" onclick="spToggle('output')">
+              <span class="sp-acc-icon">📤</span>
+              <span class="sp-acc-title">Output Collection</span>
+              <span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body">Nama collection induk output (default: <code>RESULTS</code>) dan prefix sub-collection (default: <code>STYLE</code>) → misal <code>STYLE_01</code>, <code>STYLE_02</code>.</div>
+          </div>
+          <div id="sp-arrange" class="sp-acc">
+            <div class="sp-acc-head" onclick="spToggle('arrange')">
+              <span class="sp-acc-icon">📐</span>
+              <span class="sp-acc-title">Arrange</span>
+              <span class="sp-acc-chevron">▼</span>
+            </div>
+            <div class="sp-acc-body" style="padding-left:16px!important;"><div style="display:flex;flex-direction:column;gap:6px;padding:2px 0 4px;"><div style="display:flex;align-items:flex-start;gap:10px;"><span style="font-family:'Space Mono',monospace;font-size:10px;background:rgba(160,213,133,.12);border:1px solid rgba(160,213,133,.3);color:var(--accent);padding:2px 7px;border-radius:2px;white-space:nowrap;flex-shrink:0;">⊞ Grid</span><span style="font-size:.8rem;color:var(--text);line-height:1.6;">Susun semua style ke dalam grid berdasarkan index — posisi dihitung otomatis dari Empty parent.</span></div><div style="display:flex;align-items:flex-start;gap:10px;"><span style="font-family:'Space Mono',monospace;font-size:10px;background:rgba(110,200,180,.1);border:1px solid rgba(110,200,180,.3);color:var(--teal);padding:2px 7px;border-radius:2px;white-space:nowrap;flex-shrink:0;">↺ Reset</span><span style="font-size:.8rem;color:var(--text);line-height:1.6;">Kembalikan semua Empty parent ke origin <code>(0, 0, 0)</code>.</span></div><div style="display:flex;align-items:flex-start;gap:10px;"><span style="font-family:'Space Mono',monospace;font-size:10px;background:rgba(255,169,90,.1);border:1px solid rgba(255,169,90,.3);color:var(--orange);padding:2px 7px;border-radius:2px;white-space:nowrap;flex-shrink:0;">🗑 Purge</span><span style="font-size:.8rem;color:var(--text);line-height:1.6;">Hapus semua collection kosong dari output.</span></div><div style="display:flex;align-items:flex-start;gap:10px;padding-top:2px;border-top:1px solid var(--border);"><span style="font-family:'Space Mono',monospace;font-size:10px;background:rgba(168,136,245,.1);border:1px solid rgba(168,136,245,.3);color:var(--purple);padding:2px 7px;border-radius:2px;white-space:nowrap;flex-shrink:0;">⚙ Params</span><span style="font-size:.8rem;color:var(--text);line-height:1.6;">Atur <code>Columns</code> dan <code>Spacing</code> sesuai kebutuhan.</span></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Output Collection (dipindah dari tab Output) -->
+    <div class="section-label" style="margin-top:32px">Output Collection Structure</div>
+
+    <!-- Blender Outliner-style panel -->
+    <div style="background:#1a1a1a;border:1px solid #0d0d0d;border-radius:4px;overflow:hidden;font-family:'Space Mono',monospace;">
+
+      <!-- Header bar -->
+      <div style="background:#222;border-bottom:1px solid #111;padding:7px 14px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#555;">
+        <span style="color:#A0D585;">OUTLINER · GENERATED RESULTS</span>
+      </div>
+
+      <!-- Tree body -->
+      <div style="padding:6px 0;">
+
+        <!-- Scene Collection -->
+        <div style="display:flex;align-items:center;padding:4px 14px;gap:6px;">
+          <span style="font-size:11px;">🪨</span>
+          <span style="font-size:11px;color:#666;">Scene Collection</span>
+        </div>
+
+        <!-- RESULTS -->
+        <div style="display:flex;align-items:center;padding:3px 14px 3px 28px;gap:6px;position:relative;">
+          <svg width="14" height="16" style="position:absolute;left:14px;top:0;flex-shrink:0;overflow:visible"><line x1="7" y1="0" x2="7" y2="8" stroke="#333" stroke-width="1"/><line x1="7" y1="8" x2="14" y2="8" stroke="#333" stroke-width="1"/></svg>
+          <span style="font-size:12px;color:#D4854A;flex-shrink:0;">📂</span>
+          <span style="font-size:11px;color:#D4854A;font-weight:700;letter-spacing:.06em;flex:1;">RESULTS</span>
+          <span style="font-size:9px;background:rgba(160,213,133,.12);border:1px solid rgba(160,213,133,.35);color:#A0D585;padding:2px 8px;border-radius:2px;white-space:nowrap;">output</span>
+        </div>
+
+        <!-- STYLE_01 -->
+        <div style="display:flex;align-items:center;padding:3px 14px 3px 42px;gap:6px;position:relative;">
+          <svg width="14" height="16" style="position:absolute;left:28px;top:0;overflow:visible"><line x1="7" y1="0" x2="7" y2="8" stroke="#2e2e2e" stroke-width="1"/><line x1="7" y1="8" x2="14" y2="8" stroke="#2e2e2e" stroke-width="1"/></svg>
+          <span style="font-size:12px;color:#D4854A;flex-shrink:0;">📂</span>
+          <span style="font-size:11px;color:#D4854A;letter-spacing:.06em;flex:1;">STYLE_01</span>
+          <span style="font-size:9px;background:rgba(255,169,90,.12);border:1px solid rgba(255,169,90,.35);color:#FFA95A;padding:2px 8px;border-radius:2px;white-space:nowrap;">generated</span>
+        </div>
+
+        <!-- VARIANT_STYLE_01 (empty anchor) -->
+        <div style="display:flex;align-items:center;padding:3px 14px 3px 56px;gap:6px;position:relative;">
+          <svg width="14" height="16" style="position:absolute;left:42px;top:0;overflow:visible"><line x1="7" y1="0" x2="7" y2="8" stroke="#2a2a2a" stroke-width="1"/><line x1="7" y1="8" x2="14" y2="8" stroke="#2a2a2a" stroke-width="1"/></svg>
+          <span style="font-size:10px;color:#A888F5;flex-shrink:0;">⭕</span>
+          <span style="font-size:11px;color:#A888F5;letter-spacing:.04em;flex:1;">VARIANT_STYLE_01</span>
+          <span style="font-size:9px;background:rgba(168,136,245,.1);border:1px solid rgba(168,136,245,.3);color:#A888F5;padding:2px 8px;border-radius:2px;white-space:nowrap;">empty anchor</span>
+        </div>
+
+        <!-- BODY_STYLE01 -->
+        <div style="display:flex;align-items:center;padding:3px 14px 3px 56px;gap:6px;position:relative;">
+          <svg width="14" height="16" style="position:absolute;left:42px;top:0;overflow:visible"><line x1="7" y1="0" x2="7" y2="8" stroke="#2a2a2a" stroke-width="1"/><line x1="7" y1="8" x2="14" y2="8" stroke="#2a2a2a" stroke-width="1"/></svg>
+          <span style="font-size:9px;color:#6EC8B4;flex-shrink:0;">▸</span>
+          <span style="font-size:11px;color:#6EC8B4;letter-spacing:.04em;flex:1;">BODY_STYLE01</span>
+          <span style="font-size:9px;background:rgba(110,200,180,.1);border:1px solid rgba(110,200,180,.3);color:#6EC8B4;padding:2px 8px;border-radius:2px;white-space:nowrap;">base mesh</span>
+        </div>
+
+        <!-- ARMOR_STYLE01 -->
+        <div style="display:flex;align-items:center;padding:3px 14px 3px 56px;gap:6px;position:relative;">
+          <svg width="14" height="16" style="position:absolute;left:42px;top:0;overflow:visible"><line x1="7" y1="0" x2="7" y2="8" stroke="#2a2a2a" stroke-width="1"/><line x1="7" y1="8" x2="14" y2="8" stroke="#2a2a2a" stroke-width="1"/></svg>
+          <span style="font-size:9px;color:#6EC8B4;flex-shrink:0;">▸</span>
+          <span style="font-size:11px;color:#6EC8B4;letter-spacing:.04em;flex:1;">ARMOR_STYLE01</span>
+          <span style="font-size:9px;background:rgba(110,200,180,.1);border:1px solid rgba(110,200,180,.3);color:#6EC8B4;padding:2px 8px;border-radius:2px;white-space:nowrap;">costume</span>
+        </div>
+
+        <!-- HAIR01_STYLE01 -->
+        <div style="display:flex;align-items:center;padding:3px 14px 3px 56px;gap:6px;position:relative;">
+          <svg width="14" height="16" style="position:absolute;left:42px;top:0;overflow:visible"><line x1="7" y1="8" x2="14" y2="8" stroke="#2a2a2a" stroke-width="1"/></svg>
+          <span style="font-size:9px;color:#A888F5;flex-shrink:0;">▸</span>
+          <span style="font-size:11px;color:#A888F5;letter-spacing:.04em;flex:1;">HAIR01_STYLE01</span>
+          <span style="font-size:9px;background:rgba(168,136,245,.1);border:1px solid rgba(168,136,245,.3);color:#A888F5;padding:2px 8px;border-radius:2px;white-space:nowrap;">hairstyle</span>
+        </div>
+
+        <!-- STYLE_02 -->
+        <div style="display:flex;align-items:center;padding:3px 14px 3px 42px;gap:6px;position:relative;margin-top:2px;">
+          <svg width="14" height="16" style="position:absolute;left:28px;top:0;overflow:visible"><line x1="7" y1="0" x2="7" y2="8" stroke="#2e2e2e" stroke-width="1"/><line x1="7" y1="8" x2="14" y2="8" stroke="#2e2e2e" stroke-width="1"/></svg>
+          <span style="font-size:12px;color:#D4854A;flex-shrink:0;">📂</span>
+          <span style="font-size:11px;color:#D4854A;letter-spacing:.06em;flex:1;">STYLE_02</span>
+          <span style="font-size:9px;background:rgba(255,169,90,.12);border:1px solid rgba(255,169,90,.35);color:#FFA95A;padding:2px 8px;border-radius:2px;white-space:nowrap;">generated</span>
+        </div>
+
+        <!-- VARIANT_STYLE_02 -->
+        <div style="display:flex;align-items:center;padding:3px 14px 3px 56px;gap:6px;position:relative;">
+          <svg width="14" height="16" style="position:absolute;left:42px;top:0;overflow:visible"><line x1="7" y1="0" x2="7" y2="8" stroke="#2a2a2a" stroke-width="1"/><line x1="7" y1="8" x2="14" y2="8" stroke="#2a2a2a" stroke-width="1"/></svg>
+          <span style="font-size:10px;color:#A888F5;flex-shrink:0;">⭕</span>
+          <span style="font-size:11px;color:#A888F5;letter-spacing:.04em;flex:1;">VARIANT_STYLE_02</span>
+          <span style="font-size:9px;background:rgba(168,136,245,.1);border:1px solid rgba(168,136,245,.3);color:#A888F5;padding:2px 8px;border-radius:2px;white-space:nowrap;">empty anchor</span>
+        </div>
+
+        <!-- BODY2_STYLE02 -->
+        <div style="display:flex;align-items:center;padding:3px 14px 3px 56px;gap:6px;position:relative;">
+          <svg width="14" height="16" style="position:absolute;left:42px;top:0;overflow:visible"><line x1="7" y1="0" x2="7" y2="8" stroke="#2a2a2a" stroke-width="1"/><line x1="7" y1="8" x2="14" y2="8" stroke="#2a2a2a" stroke-width="1"/></svg>
+          <span style="font-size:9px;color:#6EC8B4;flex-shrink:0;">▸</span>
+          <span style="font-size:11px;color:#6EC8B4;letter-spacing:.04em;flex:1;">BODY2_STYLE02</span>
+          <span style="font-size:9px;background:rgba(110,200,180,.1);border:1px solid rgba(110,200,180,.3);color:#6EC8B4;padding:2px 8px;border-radius:2px;white-space:nowrap;">base mesh</span>
+        </div>
+
+        <!-- ROBE_STYLE02 -->
+        <div style="display:flex;align-items:center;padding:3px 14px 3px 56px;gap:6px;position:relative;">
+          <svg width="14" height="16" style="position:absolute;left:42px;top:0;overflow:visible"><line x1="7" y1="8" x2="14" y2="8" stroke="#2a2a2a" stroke-width="1"/></svg>
+          <span style="font-size:9px;color:#6EC8B4;flex-shrink:0;">▸</span>
+          <span style="font-size:11px;color:#6EC8B4;letter-spacing:.04em;flex:1;">ROBE_STYLE02</span>
+          <span style="font-size:9px;background:rgba(110,200,180,.1);border:1px solid rgba(110,200,180,.3);color:#6EC8B4;padding:2px 8px;border-radius:2px;white-space:nowrap;">costume</span>
+        </div>
+
+        <!-- STYLE_03 dim -->
+        <div style="display:flex;align-items:center;padding:3px 14px 3px 42px;gap:6px;opacity:.35;margin-top:2px;">
+          <span style="font-size:12px;color:#888;flex-shrink:0;">📂</span>
+          <span style="font-size:11px;color:#888;letter-spacing:.06em;">STYLE_03 … etc</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── POST-GENERATE TIPS ─── -->
+    <div class="section-label" style="margin-top:36px">Post-Generate Tips</div>
+
+    <div style="background:rgba(255,169,90,.06);border:1px solid rgba(255,169,90,.25);border-radius:4px;padding:14px 18px;margin-bottom:12px;display:flex;gap:12px;align-items:flex-start;">
+      <span style="font-size:18px;flex-shrink:0;margin-top:1px;">⚠️</span>
+      <div>
+        <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin-bottom:4px;">Hasil Generate Bukan Final</div>
+        <p style="font-size:.85rem;color:var(--text);line-height:1.75;font-weight:400;">Generate hanya menyusun kombinasi secara acak — hasilnya adalah <strong>starting point</strong>, bukan output siap pakai. Selalu review setiap style di Outliner sebelum digunakan lebih lanjut.</p>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:4px;">
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:14px 18px;display:flex;gap:14px;align-items:flex-start;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--border2)'" onmouseout="this.style.borderColor='var(--border)'">
+        <span style="font-family:'Space Mono',monospace;font-size:10px;background:rgba(160,213,133,.12);border:1px solid rgba(160,213,133,.3);color:var(--accent);padding:3px 9px;border-radius:2px;white-space:nowrap;flex-shrink:0;margin-top:2px;">01</span>
+        <div>
+          <div style="font-size:.9rem;font-weight:600;margin-bottom:4px;">Hapus part yang tidak diinginkan</div>
+          <p style="font-size:.83rem;color:var(--muted);line-height:1.7;">Kalau ada accessory, prop, atau hair yang tidak cocok dengan konsep style tersebut — cukup hapus object-nya langsung dari collection di Outliner. Tidak perlu generate ulang.</p>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:14px 18px;display:flex;gap:14px;align-items:flex-start;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--border2)'" onmouseout="this.style.borderColor='var(--border)'">
+        <span style="font-family:'Space Mono',monospace;font-size:10px;background:rgba(110,200,180,.1);border:1px solid rgba(110,200,180,.3);color:var(--teal);padding:3px 9px;border-radius:2px;white-space:nowrap;flex-shrink:0;margin-top:2px;">02</span>
+        <div>
+          <div style="font-size:.9rem;font-weight:600;margin-bottom:4px;">Swap part yang tidak sesuai</div>
+          <p style="font-size:.83rem;color:var(--muted);line-height:1.7;">Jika ada part yang kurang pas tapi kamu ingin tetap punya variasinya — duplicate object lain dari collection source, rename sesuai konvensi, lalu pindahkan ke collection style yang dimaksud.</p>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:14px 18px;display:flex;gap:14px;align-items:flex-start;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--border2)'" onmouseout="this.style.borderColor='var(--border)'">
+        <span style="font-family:'Space Mono',monospace;font-size:10px;background:rgba(168,136,245,.1);border:1px solid rgba(168,136,245,.3);color:var(--purple);padding:3px 9px;border-radius:2px;white-space:nowrap;flex-shrink:0;margin-top:2px;">03</span>
+        <div>
+          <div style="font-size:.9rem;font-weight:600;margin-bottom:4px;">Cek visibility &amp; material kulit</div>
+          <p style="font-size:.83rem;color:var(--muted);line-height:1.7;">Pastikan skin material sudah terganti dengan benar di semua part. Kalau ada object yang masih pakai material default (bukan skin variant), assign manual dari Material Properties.</p>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:14px 18px;display:flex;gap:14px;align-items:flex-start;transition:border-color .2s;" onmouseover="this.style.borderColor='var(--border2)'" onmouseout="this.style.borderColor='var(--border)'">
+        <span style="font-family:'Space Mono',monospace;font-size:10px;background:rgba(255,169,90,.12);border:1px solid rgba(255,169,90,.3);color:var(--orange);padding:3px 9px;border-radius:2px;white-space:nowrap;flex-shrink:0;margin-top:2px;">04</span>
+        <div>
+          <div style="font-size:.9rem;font-weight:600;margin-bottom:4px;">Generate ulang kalau hasilnya kurang memuaskan</div>
+          <p style="font-size:.83rem;color:var(--muted);line-height:1.7;">Gunakan <strong>Purge</strong> untuk bersihkan collection kosong, lalu tekan <strong>Generate</strong> lagi. Setiap run menghasilkan kombinasi acak berbeda dari pool yang sama.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ TAB: ADDON STRUCTURE ══ -->
+  <!-- ══ TAB: SHORTCUT ══ -->
+  <div class="section" id="tab-shortcut">
+    <div class="section-label">Keyboard Shortcuts</div>
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:12px;">
+      <table class="shortcut-table">
+        <tr>
+          <td><kbd>N</kbd></td>
+          <td>Toggle N-Panel. Tab <strong>JE</strong> berisi panel Variant Randomizer.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td>
+          <td>Undo — gunakan jika hasil generate atau arrange perlu dikembalikan.</td>
+        </tr>
+        <tr>
+          <td><kbd>H</kbd></td>
+          <td>Hide object terpilih di viewport — berguna saat review hasil generate per style.</td>
+        </tr>
+        <tr>
+          <td><kbd>Alt</kbd> + <kbd>H</kbd></td>
+          <td>Unhide semua object — tampilkan kembali object yang disembunyikan.</td>
+        </tr>
+        <tr>
+          <td><kbd>X</kbd></td>
+          <td>Hapus object terpilih — digunakan saat cleanup manual part yang tidak diinginkan dari hasil generate.</td>
+        </tr>
+        <tr>
+          <td><kbd>G</kbd></td>
+          <td>Grab / pindahkan object — berguna untuk reposisi style setelah Arrange Grid.</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="section" id="tab-file">
+    <div class="section-label">ZIP File Structure</div>
+
+    <div class="card" style="margin-bottom:20px">
+      <p>JE Add-on didistribusikan dalam satu file <code>.zip</code>. Di dalamnya terdapat beberapa <strong>modul fitur</strong> yang masing-masing berdiri sendiri. Variant Randomizer adalah salah satu modul di dalam ZIP tersebut. Klik item di tree untuk detail.</p>
+    </div>
+
+    <div class="tree-wrap">
+      <div class="tree-header">📦 <span>JE.zip</span> &nbsp;— klik item untuk detail</div>
+      <div class="tree">
+        <div class="tree-item clickable" onclick="selectFile(this,'je-addon')">
+          <div class="tree-icon">📦</div>
+          <span class="tree-name zip">JE.zip</span>
+          <span class="tree-badge badge-main">ROOT</span>
+        </div>
+        <div class="tree-item clickable" onclick="selectFile(this,'je-folder')">
+          <div class="tree-indent"></div><div class="tree-connector" style="width:20px;flex-shrink:0;color:var(--border2);">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">JE/</span>
+          <span class="tree-badge badge-module">PACKAGE</span>
+        </div>
+        <div class="tree-item clickable" onclick="selectFile(this,'init')">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector" style="width:20px;flex-shrink:0;color:var(--border2);">├─</div>
+          <div class="tree-icon">🐍</div>
+          <span class="tree-name init">__init__.py</span>
+        </div>
+        <div class="tree-item" style="opacity:.45">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector" style="width:20px;flex-shrink:0;color:var(--border2);">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">light_mask/</span>
+          <span class="tree-badge badge-module">MODULE</span>
+        </div>
+        <div class="tree-item" style="opacity:.45">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector" style="width:20px;flex-shrink:0;color:var(--border2);">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">light_trinity/</span>
+          <span class="tree-badge badge-module">MODULE</span>
+        </div>
+        <div class="tree-item" style="opacity:.45">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector" style="width:20px;flex-shrink:0;color:var(--border2);">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">custom_light_presets/</span>
+          <span class="tree-badge badge-module">MODULE</span>
+        </div>
+        <div class="tree-item" style="opacity:.45">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector" style="width:20px;flex-shrink:0;color:var(--border2);">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">holdout_batch_renderer/</span>
+          <span class="tree-badge badge-module">MODULE</span>
+        </div>
+        <div class="tree-item clickable" onclick="selectFile(this,'vrand-folder')">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector" style="width:20px;flex-shrink:0;color:var(--border2);">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">variant_randomizer/</span>
+          <span class="tree-badge badge-focus">MODULE ← INI</span>
+        </div>
+        <div class="tree-item clickable" onclick="selectFile(this,'vrand-py')">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector" style="width:20px;flex-shrink:0;color:var(--border2);">└─</div>
+          <div class="tree-icon">🐍</div>
+          <span class="tree-name py">variant_randomizer.py</span>
+        </div>
+        <div class="tree-item" style="opacity:.22">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector" style="width:20px;flex-shrink:0;color:var(--border2);">├─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">avatar_portrait_kit/</span>
+          <span class="tree-badge badge-module">MODULE</span>
+        </div>
+        <div class="tree-item" style="opacity:.13">
+          <div class="tree-indent"></div><div class="tree-indent"></div><div class="tree-connector" style="width:20px;flex-shrink:0;color:var(--border2);">└─</div>
+          <div class="tree-icon">📁</div>
+          <span class="tree-name folder">mesh_kit_tools/</span>
+          <span class="tree-badge badge-module">MODULE</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="file-detail" class="file-detail-card" style="display:none;">
+      <div class="fd-label" id="fd-label"></div>
+      <div class="fd-title" id="fd-title"></div>
+      <div class="fd-desc" id="fd-desc"></div>
+    </div>
+
+    <div class="card" style="margin-top:4px">
+      <div class="feat-icon">✳️</div>
+      <h3 style="margin-bottom:6px; margin-top:8px">Modular by Design</h3>
+      <p>Tiap fitur dikemas dalam subfolder sendiri. Panel bisa ditampilkan/disembunyikan via <strong>Panel Visibility</strong> tanpa uninstall modul lain.</p>
+    </div>
+
+
+  </div>
+
+  <!-- ══ TAB: TUTORIAL ══ -->
+  <div class="section" id="tab-tutorial">
+    <style>
+      .vt-wrap {
+        position: relative;
+        width: 100%;
+        min-height: 520px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+      }
+      .vt-wrap::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 3px,
+          rgba(0,0,0,.13) 3px,
+          rgba(0,0,0,.13) 4px
+        );
+        pointer-events: none;
+        z-index: 1;
+      }
+      .vt-wrap::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+        background-size: 200px 200px;
+        pointer-events: none;
+        z-index: 1;
+        opacity: .5;
+      }
+      .vt-grid-bg {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(160,213,133,.07) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(160,213,133,.07) 1px, transparent 1px);
+        background-size: 60px 60px;
+        z-index: 0;
+      }
+      .vt-glow {
+        position: absolute;
+        width: 600px; height: 300px;
+        background: radial-gradient(ellipse at center, rgba(160,213,133,.18) 0%, transparent 70%);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .vt-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 60px 24px;
+        width: 100%;
+      }
+      .vt-eyebrow {
+        font-family: 'Space Mono', monospace;
+        font-size: 10px;
+        letter-spacing: .28em;
+        text-transform: uppercase;
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+      .vt-eyebrow::before, .vt-eyebrow::after {
+        content: '';
+        width: 36px; height: 1px;
+        background: var(--accent);
+        opacity: .5;
+      }
+      .vt-big {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(2.2rem, 6.5vw, 4.5rem);
+        font-weight: 800;
+        letter-spacing: -.04em;
+        line-height: .95;
+        color: var(--text);
+        margin-bottom: 10px;
+        position: relative;
+      }
+      .vt-big span { color: var(--accent); display: block; }
+      .vt-big::before, .vt-big::after {
+        content: attr(data-text);
+        position: absolute;
+        top: 0; left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        overflow: hidden;
+        font-family: 'Syne', sans-serif;
+        font-size: inherit;
+        font-weight: 800;
+        letter-spacing: -.04em;
+        line-height: .95;
+        text-align: center;
+        pointer-events: none;
+        opacity: 0;
+        animation: glitch-flicker 6s infinite;
+      }
+      .vt-big::before { color: #A0D585; clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%); transform: translateX(calc(-50% + 3px)); animation-delay: 0s; }
+      .vt-big::after  { color: #00ccff; clip-path: polygon(0 55%, 100% 55%, 100% 75%, 0 75%); transform: translateX(calc(-50% - 2px)); animation-delay: .08s; }
+      @keyframes glitch-flicker { 0%,89%,100%{opacity:0} 90%,91%{opacity:.7} 92%{opacity:0} 94%,95%{opacity:.5} 96%{opacity:0} }
+      .vt-sub {
+        font-family: 'Space Mono', monospace;
+        font-size: .78rem;
+        color: var(--muted);
+        letter-spacing: .06em;
+        margin-top: 20px;
+        margin-bottom: 36px;
+        max-width: 400px;
+        line-height: 1.8;
+      }
+      .vt-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 720px; }
+      @media(max-width:600px){ .vt-cards { grid-template-columns: 1fr; } }
+      .vt-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; opacity: .55; filter: blur(.5px); transition: opacity .2s; }
+      .vt-card:hover { opacity: .7; }
+      .vt-thumb { width: 100%; aspect-ratio: 16/9; background: var(--surface3); display: flex; align-items: center; justify-content: center; font-size: 22px; position: relative; overflow: hidden; }
+      .vt-thumb::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent, transparent 8px, rgba(160,213,133,.06) 8px, rgba(160,213,133,.06) 9px); }
+      .vt-play { width: 32px; height: 32px; border: 1.5px solid rgba(255,255,255,.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; color: rgba(255,255,255,.3); z-index: 1; }
+      .vt-card-body { padding: 10px 12px 12px; }
+      .vt-card-bar { height: 7px; background: var(--surface3); border-radius: 2px; margin-bottom: 6px; }
+      .vt-card-bar.short { width: 60%; }
+      .vt-card-bar2 { height: 5px; background: var(--border); border-radius: 2px; width: 40%; }
+      .vt-cursor { display: inline-block; width: 2px; height: 1.1em; background: var(--accent); margin-left: 4px; vertical-align: middle; animation: blink .9s step-end infinite; }
+      @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+      .vt-badge { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: .18em; text-transform: uppercase; border: 1px solid rgba(160,213,133,.4); color: var(--accent); padding: 5px 14px; border-radius: 2px; margin-top: 28px; background: rgba(160,213,133,.07); animation: badge-pulse 3s ease-in-out infinite; }
+      @keyframes badge-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(160,213,133,0)} 50%{box-shadow:0 0 12px 2px rgba(160,213,133,.2)} }
+    </style>
+    <div class="vt-wrap">
+      <div class="vt-grid-bg"></div>
+      <div class="vt-glow"></div>
+      <div class="vt-content">
+        <div class="vt-eyebrow">Tutorial</div>
+        <div class="vt-big" data-text="COMING">COMING</div>
+        <div class="vt-big" data-text="SOON"><span>SOON</span></div>
+        <p class="vt-sub">Sedang dalam produksi<span class="vt-cursor"></span></p>
+        <div class="vt-cards">
+          <div class="vt-card"><div class="vt-thumb"><div class="vt-play">▶</div></div><div class="vt-card-body"><div class="vt-card-bar"></div><div class="vt-card-bar2"></div></div></div>
+          <div class="vt-card"><div class="vt-thumb"><div class="vt-play">▶</div></div><div class="vt-card-body"><div class="vt-card-bar"></div><div class="vt-card-bar2"></div></div></div>
+          <div class="vt-card"><div class="vt-thumb"><div class="vt-play">▶</div></div><div class="vt-card-body"><div class="vt-card-bar"></div><div class="vt-card-bar2"></div></div></div>
+        </div>
+        <div class="vt-badge">// Segera Hadir</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: FAQ ══ -->
+  <div class="section" id="tab-faq">
+    <div class="section-label">FAQ</div>
+
+    <div class="accordion" onclick="toggleAccordion(this)">
+      <button class="accordion-btn">Kenapa "Total Style Combinations : 0" muncul? <span class="accordion-chevron">▼</span></button>
+      <div class="accordion-body">Kombinasi dihitung 0 jika tidak ada Base Slot yang memiliki Collection berisi objek, DAN tidak ada kategori aktif dengan sub-collection berisi objek. Pastikan collection sudah di-assign dan masing-masing collection kategori memiliki minimal satu sub-collection yang tidak kosong.</div>
+    </div>
+    <div class="accordion" onclick="toggleAccordion(this)">
+      <button class="accordion-btn">Material skin tidak diganti saat generate? <span class="accordion-chevron">▼</span></button>
+      <div class="accordion-body">Periksa nama material di mesh base kamu. Add-on hanya mengganti material yang namanya mengandung kata <code>skin</code> atau <code>kulit</code> (case-insensitive). Pastikan nama material diawali atau mengandung salah satu kata tersebut. Contoh valid: <code>Skin_Base</code>, <code>kulit_wajah</code>, <code>MySkinMat</code>.</div>
+    </div>
+    <div class="accordion" onclick="toggleAccordion(this)">
+      <button class="accordion-btn">Apakah Skin dihitung sebagai faktor kombinasi? <span class="accordion-chevron">▼</span></button>
+      <div class="accordion-body">Hanya jika ada <strong>2 atau lebih</strong> material skin yang di-assign. Jika hanya ada 1 skin, multiplier skin = 1 (tidak menambah jumlah kombinasi).</div>
+    </div>
+    <div class="accordion" onclick="toggleAccordion(this)">
+      <button class="accordion-btn">Bagaimana cara menambah kategori baru selain default? <span class="accordion-chevron">▼</span></button>
+      <div class="accordion-body">Gunakan bagian <strong>Extra Parts</strong> di panel. Klik tombol <code>+</code> pada header Extra Parts, beri nama kategori baru, lalu assign Collection induknya. Kategori extra bekerja persis sama dengan kategori fixed — sub-collection di dalamnya dihitung sebagai varian pilihan.</div>
+    </div>
+    <div class="accordion" onclick="toggleAccordion(this)">
+      <button class="accordion-btn">Posisi objek aneh setelah Arrange? <span class="accordion-chevron">▼</span></button>
+      <div class="accordion-body">Pastikan setiap Base Slot memiliki <strong>Anchor Object</strong> yang di-assign. Anchor Object adalah referensi posisi (biasanya objek body utama) yang digunakan untuk menentukan posisi pivot Empty. Tanpa anchor, pivot dihitung dari centroid semua objek dalam style.</div>
+    </div>
+    <div class="accordion" onclick="toggleAccordion(this)">
+      <button class="accordion-btn">Bisakah generate melebihi total kombinasi unik yang ada? <span class="accordion-chevron">▼</span></button>
+      <div class="accordion-body">Tidak. Jika nilai Generate Amount melebihi total kombinasi unik yang tersedia, add-on otomatis membatasi ke jumlah maksimal yang ada. Field Generate Amount juga otomatis diset ke nilai maksimal saat kombinasi baru dihitung.</div>
+    </div>
+    <div class="accordion" onclick="toggleAccordion(this)">
+      <button class="accordion-btn">Apa fungsi Purge Empty Collections? <span class="accordion-chevron">▼</span></button>
+      <div class="accordion-body">Operator ini secara rekursif menghapus semua collection di scene yang tidak memiliki objek maupun sub-collection berisi objek. Berguna untuk membersihkan collection sisa setelah operasi Clear Output atau pengaturan ulang.</div>
+    </div>
+    <div class="accordion" onclick="toggleAccordion(this)">
+      <button class="accordion-btn">Kompatibilitas modul untuk versi Blender berapa? <span class="accordion-chevron">▼</span></button>
+      <div class="accordion-body">Modul ini kompatibel dengan <strong>Blender 4.3 hingga 5.0+</strong>. Dikembangkan dan diuji pada versi tersebut untuk memastikan stabilitas fitur. Versi di bawah 4.3 tidak dijamin kompatibel karena perbedaan API internal Blender.</div>
+    </div>
+
+  </div>
+
+  <footer>
+    <span><span class="dot-f"></span>JE · VARIANT RANDOMIZER MODULE</span>
+    <span>variant_randomizer.py</span>
+  </footer>
+
+</div><!-- /wrap -->
+
+<script>
+/* ─── TABS ─── */
+function switchTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ─── ACCORDION ─── */
+function toggleAccordion(el) {
+  el.classList.toggle('open');
+}
+
+/* ─── THEME ─── */
+function setTheme(mode) {
+  document.body.classList.toggle('light-mode', mode === 'light');
+  document.getElementById('theme-dark').classList.toggle('active', mode === 'dark');
+  document.getElementById('theme-light').classList.toggle('active', mode === 'light');
+}
+
+/* ─── PANEL SIMULATOR: section toggle ─── */
+const SECTION_LOCKED = ['output-detail', 'arrange-detail'];
+function toggleSection(id, eyeId) {
+  if (SECTION_LOCKED.includes(id)) return;
+  const el = document.getElementById(id);
+  if (!el) return;
+  const isOpen = el.style.display !== 'none';
+  el.style.display = isOpen ? 'none' : 'block';
+  if (eyeId) {
+    document.getElementById(eyeId).textContent = isOpen ? '🙈' : '👁️';
+  }
+  const sectionMap = {
+    'base-detail': 'base',
+    'skin-detail': 'skin',
+    'costume-detail': 'costume',
+    'hair-detail': 'hair',
+    'facial-detail': 'facial',
+    'acc-detail': 'acc2',
+    'prop-detail': 'prop',
+    'extra-detail': 'extra',
+    'output-detail': 'output',
+    'arrange-detail': 'arrange',
+  };
+  if (sectionMap[id]) {
+    const acc = document.getElementById('sp-' + sectionMap[id]);
+    if (acc) {
+      if (!isOpen) {
+        acc.classList.add('open');
+      }
+    }
+  }
+}
+
+function toggleBox(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+/* ─── STATUS PANEL ACCORDION ─── */
+function spToggle(key) {
+  const el = document.getElementById('sp-' + key);
+  if (!el) return;
+  el.classList.toggle('open');
+}
+
+/* ─── FILE TREE ─── */
+const FD = {
+  'je-addon':      {label:'Archive · ZIP',        title:'JE.zip',                     desc:'File distribusi utama. Install langsung ke Blender via Edit → Preferences → Add-ons → Install. Berisi seluruh package JE beserta semua modulnya.'},
+  'je-folder':     {label:'Python Package',        title:'JE/',                        desc:'Root package addon. Harus ada __init__.py agar Blender mengenalinya. Semua modul fitur diletakkan sebagai subfolder di sini.'},
+  'init':          {label:'Entry Point · Python',  title:'__init__.py',                desc:'Dijalankan pertama kali saat addon diaktifkan. Bertugas meregistrasi semua modul, mendefinisikan bl_info, dan mengelola register/unregister global.'},
+  'vrand-folder':  {label:'Feature Module · Variant', title:'variant_randomizer/',     desc:'Folder modul Variant Randomizer. Berisi script Python yang mengelola seluruh logika generasi varian: PropertyGroups, Operators, Panel UI, App Handlers, dan helper functions.'},
+  'vrand-py':      {label:'Main Script · Python',  title:'variant_randomizer.py',      desc:'Script utama modul. Single-file addon — berisi semua logika: build_unique_pool, generate operator, arrange grid, skin material replacement, dan panel VRAND_PT_MainPanel di N-Panel tab JE.'},
+};
+let selEl = null;
+function selectFile(el, key) {
+  if (selEl) selEl.classList.remove('selected');
+  el.classList.add('selected'); selEl = el;
+  const d = FD[key]; if (!d) return;
+  const card = document.getElementById('file-detail');
+  document.getElementById('fd-label').textContent = d.label;
+  document.getElementById('fd-title').textContent = d.title;
+  document.getElementById('fd-desc').textContent  = d.desc;
+  card.style.display = 'block';
+  card.style.animation = 'none';
+  requestAnimationFrame(() => { card.style.animation = 'fadeUp .25s ease'; });
+}
+
+/* ─── GENERATE SIMULATION ─── */
+const GEN_AMOUNT = 20;
+const GEN_TOTAL  = 2520;
+
+const GEN_PHASES = [
+  { label: 'building unique pool...',   pct: 12,  dur: 380,  obj: false },
+  { label: 'picking combination...',    pct: 28,  dur: 300,  obj: false },
+  { label: 'duplicating objects...',    pct: 55,  dur: 500,  obj: true  },
+  { label: 'applying skin material...', pct: 72,  dur: 350,  obj: false },
+  { label: 'placing in collection...',  pct: 90,  dur: 400,  obj: false },
+  { label: 'setting empty anchor...',   pct: 100, dur: 280,  obj: false },
+];
+
+const GEN_STYLE_NAMES = [
+  'STYLE_01','STYLE_02','STYLE_03','STYLE_04','STYLE_05',
+  'STYLE_06','STYLE_07','STYLE_08','STYLE_09','STYLE_10',
+  'STYLE_11','STYLE_12','STYLE_13','STYLE_14','STYLE_15',
+  'STYLE_16','STYLE_17','STYLE_18','STYLE_19','STYLE_20'
+];
+const GEN_COMBOS = [
+  'Male · Armor · Short · Beard','Female · Robe · Long · Necklace','Male · Casual · Curly · —','Female · Armor · Bun · Earring',
+  'Male · Robe · Short · —','Female · Casual · Long · Ring','Male · Armor · Bun · —','Female · Robe · Curly · Necklace',
+  'Male · Casual · Long · Earring','Female · Armor · Short · —','Male · Robe · Curly · Ring','Female · Casual · Bun · —',
+  'Male · Armor · Long · Glasses','Female · Casual · Short · Hat','Male · Robe · Bun · Necklace','Female · Armor · Curly · Ring',
+  'Male · Casual · Short · —','Female · Robe · Bun · Beard','Male · Armor · Curly · Earring','Female · Casual · Long · —',
+];
+
+let genIdx = 0, genPhaseIdx = 0, genTimer = null;
+
+function startGenerate() {
+  genIdx = 0; genPhaseIdx = 0;
+  document.getElementById('gen-idle').style.display     = 'none';
+  document.getElementById('gen-done').style.display     = 'none';
+  document.getElementById('gen-progress').style.display = 'block';
+  document.getElementById('gen-log').innerHTML = '';
+  document.getElementById('gen-bar').style.width = '0%';
+  document.getElementById('gen-phase-bar').style.width = '0%';
+  document.getElementById('gen-counter').textContent = '0 / ' + GEN_AMOUNT;
+  tickGenPhase();
+}
+
+function tickGenPhase() {
+  if (genIdx >= GEN_AMOUNT) { finishGenerate(); return; }
+  const phase = GEN_PHASES[genPhaseIdx];
+  const styleLabel = GEN_STYLE_NAMES[genIdx];
+  const comboLabel = GEN_COMBOS[genIdx];
+  document.getElementById('gen-style-label').textContent = '>> ' + styleLabel;
+  document.getElementById('gen-combo-badge').textContent = 'combo #' + (genIdx + 1);
+  document.getElementById('gen-phase-bar').style.width   = phase.pct + '%';
+  document.getElementById('gen-phase-label').textContent = phase.label;
+  if (phase.obj) {
+    let objN = 0; const objMax = 6; const objStep = Math.floor(phase.dur / objMax);
+    function tickObj() { objN++; document.getElementById('gen-obj-counter').textContent = 'obj ' + objN + ' / ' + objMax; if (objN < objMax) genTimer = setTimeout(tickObj, objStep); }
+    tickObj();
+  } else { document.getElementById('gen-obj-counter').textContent = ''; }
+  genTimer = setTimeout(function() {
+    genPhaseIdx++;
+    if (genPhaseIdx >= GEN_PHASES.length) {
+      const log = document.getElementById('gen-log');
+      const line = document.createElement('div');
+      line.style.color = 'var(--bl-check)';
+      line.textContent = '✓ ' + styleLabel + ' → RESULTS/' + styleLabel;
+      log.appendChild(line); log.scrollTop = log.scrollHeight;
+      genPhaseIdx = 0; genIdx++;
+      const pct = Math.round((genIdx / GEN_AMOUNT) * 100);
+      document.getElementById('gen-bar').style.width = pct + '%';
+      document.getElementById('gen-counter').textContent = genIdx + ' / ' + GEN_AMOUNT;
+      document.getElementById('gen-phase-bar').style.transition = 'none';
+      document.getElementById('gen-phase-bar').style.width = '0%';
+      setTimeout(function() { document.getElementById('gen-phase-bar').style.transition = 'width .35s ease'; tickGenPhase(); }, 120);
+    } else { tickGenPhase(); }
+  }, phase.dur);
+}
+
+function finishGenerate() {
+  document.getElementById('gen-progress').style.display = 'none';
+  document.getElementById('gen-done').style.display     = 'block';
+  document.getElementById('gen-done-count').textContent = GEN_AMOUNT + ' styles generated successfully';
+  document.getElementById('gen-done-info').innerHTML = '✦ Output → <span style="color:var(--bl-highlight);">RESULTS</span> · Prefix: <span style="color:var(--bl-highlight);">STYLE</span> · Pool: <span style="color:var(--bl-highlight);">2520</span>';
+  const listEl = document.getElementById('gen-done-list');
+  listEl.innerHTML = '';
+  const TAG_COLORS  = ['#A0D585','#6EC8B4','#FFA95A','#A888F5'];
+  const TAG_BG      = ['rgba(160,213,133,.12)','rgba(110,200,180,.12)','rgba(255,169,90,.12)','rgba(168,136,245,.12)'];
+  const TAG_BORDER  = ['rgba(160,213,133,.3)','rgba(110,200,180,.3)','rgba(255,169,90,.3)','rgba(168,136,245,.3)'];
+
+  GEN_STYLE_NAMES.forEach(function(name, i) {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:5px;padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.04);' + (i % 2 === 0 ? 'background:rgba(255,255,255,.025);' : '');
+
+    const parts = GEN_COMBOS[i].split(' · ');
+    const tagsHtml = parts.map(function(p, ti) {
+      if (p === '—') return '<span style="color:rgba(255,255,255,.2);font-size:8px;padding:0 2px;">—</span>';
+      const c  = TAG_COLORS[ti % TAG_COLORS.length];
+      const bg = TAG_BG[ti % TAG_BG.length];
+      const bd = TAG_BORDER[ti % TAG_BORDER.length];
+      return '<span style="background:' + bg + ';border:1px solid ' + bd + ';color:' + c + ';font-size:7px;padding:1px 5px;border-radius:2px;letter-spacing:.04em;white-space:nowrap;">' + p + '</span>';
+    }).join('');
+
+    row.innerHTML =
+      '<span style="color:var(--bl-check);font-size:9px;flex-shrink:0;opacity:.8;">✓</span>' +
+      '<span style="color:var(--bl-text);font-size:8px;font-weight:700;min-width:58px;letter-spacing:.04em;flex-shrink:0;">' + name + '</span>' +
+      '<div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;flex:1;">' + tagsHtml + '</div>';
+    listEl.appendChild(row);
+  });
+}
+
+function cancelGenerate() {
+  if (genTimer) clearTimeout(genTimer);
+  genTimer = null; genIdx = 0; genPhaseIdx = 0;
+  document.getElementById('gen-progress').style.display = 'none';
+  document.getElementById('gen-idle').style.display     = 'block';
+}
+
+function resetGenerate() {
+  document.getElementById('gen-done').style.display  = 'none';
+  document.getElementById('gen-idle').style.display  = 'block';
+  genIdx = 0; genPhaseIdx = 0;
+}
+
+/* ─── BOX SELECTION SYSTEM ─── */
+const BOX_MAP = {
+  'box-base':    'base',
+  'box-skin':    'skin',
+  'box-costume': 'costume',
+  'box-hair':    'hair',
+  'box-facial':  'facial',
+  'box-acc':     'acc2',
+  'box-prop':    'prop',
+  'box-extra':   'extra',
+  'box-output':  'output',
+  'box-arrange': 'arrange',
+};
+
+const DETAIL_EYE_MAP = {
+  'base-detail':'eye-base','skin-detail':'eye-skin','costume-detail':'eye-costume',
+  'hair-detail':'eye-hair','facial-detail':'eye-facial','acc-detail':'eye-acc',
+  'prop-detail':'eye-prop','extra-detail':'eye-extra'
+};
+
+const SP_TO_BOX = {
+  'base':'box-base','skin':'box-skin','costume':'box-costume','hair':'box-hair',
+  'facial':'box-facial','acc2':'box-acc','prop':'box-prop','extra':'box-extra',
+  'output':'box-output','arrange':'box-arrange'
+};
+
+let selectedBox = null;
+
+function selectBox(boxEl) {
+  // reset semua
+  document.querySelectorAll('.bl-box').forEach(b => {
+    b.style.borderColor = '';
+    b.style.boxShadow = '';
+    b.style.background = '';
+  });
+  selectedBox = boxEl;
+  boxEl.style.borderColor = 'rgba(160,213,133,.6)';
+  boxEl.style.boxShadow = '0 0 0 1px rgba(160,213,133,.25), inset 0 0 0 1px rgba(160,213,133,.08)';
+  boxEl.style.background = 'rgba(160,213,133,.05)';
+}
+
+function focusSpFromBox(spId) {
+  // tutup accordion yang sebelumnya aktif via box selection
+  if (focusSpFromBox._lastSpId && focusSpFromBox._lastSpId !== spId) {
+    const prev = document.getElementById('sp-' + focusSpFromBox._lastSpId);
+    if (prev) prev.classList.remove('open');
+  }
+  // buka accordion baru
+  const target = document.getElementById('sp-' + spId);
+  if (target) target.classList.add('open');
+  focusSpFromBox._lastSpId = spId;
+}
+
+// Pasang click handler ke setiap bl-box
+(function() {
+  Object.keys(BOX_MAP).forEach(function(boxId) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    const spId = BOX_MAP[boxId];
+    box.addEventListener('click', function(e) {
+      selectBox(box);
+      focusSpFromBox(spId);
+    });
+    box.style.cursor = 'pointer';
+    box.style.transition = 'border-color .15s, box-shadow .15s, background .15s';
+  });
+
+  // Klik sp-acc head → highlight box kiri + tutup accordion lain
+  document.querySelectorAll('.sp-acc-head').forEach(function(head) {
+    const acc = head.closest('.sp-acc');
+    if (!acc) return;
+    const spId = acc.id ? acc.id.replace('sp-', '') : null;
+    if (!spId) return;
+    const revMap = {
+      'base': 'base-detail', 'skin': 'skin-detail', 'costume': 'costume-detail',
+      'hair': 'hair-detail', 'facial': 'facial-detail', 'acc2': 'acc-detail',
+      'prop': 'prop-detail', 'extra': 'extra-detail', 'output': 'output-detail', 'arrange': 'arrange-detail'
+    };
+    head.addEventListener('click', function() {
+      const isCurrentlyOpen = acc.classList.contains('open');
+
+      // highlight box kiri yang sesuai
+      const boxId = SP_TO_BOX[spId];
+      if (boxId) {
+        const boxEl = document.getElementById(boxId);
+        if (boxEl) selectBox(boxEl);
+      }
+      focusSpFromBox._lastSpId = spId;
+
+      // hanya buka detail panel kiri kalau accordion sedang DIBUKA (bukan ditutup)
+      const detailId = revMap[spId];
+      if (detailId && !isCurrentlyOpen) {
+        const det = document.getElementById(detailId);
+        if (det) {
+          det.style.display = 'block';
+          if (DETAIL_EYE_MAP[detailId]) {
+            const e = document.getElementById(DETAIL_EYE_MAP[detailId]);
+            if (e) e.textContent = '👁️';
+          }
+        }
+      }
+    });
+  });
+})();
+
+</script>
+</body>
+</html>
